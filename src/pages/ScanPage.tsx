@@ -153,16 +153,57 @@ export function ScanPage() {
     }
   };
 
+  const downscaleDataUrl = (
+    dataUrl: string,
+    originalMime: string
+  ): Promise<{ dataUrl: string; mimeType: string }> => {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 1600;
+        const { width, height } = img;
+        const needsResize =
+          width > maxSide || height > maxSide || dataUrl.length > 2_400_000;
+
+        if (!needsResize) {
+          resolve({ dataUrl, mimeType: originalMime || 'image/jpeg' });
+          return;
+        }
+
+        const scale = Math.min(1, maxSide / Math.max(width, height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(width * scale));
+        canvas.height = Math.max(1, Math.round(height * scale));
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve({ dataUrl, mimeType: originalMime || 'image/jpeg' });
+          return;
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve({
+          dataUrl: canvas.toDataURL('image/jpeg', 0.85),
+          mimeType: 'image/jpeg',
+        });
+      };
+      img.onerror = () => {
+        resolve({ dataUrl, mimeType: originalMime || 'image/jpeg' });
+      };
+      img.src = dataUrl;
+    });
+  };
+
   const handleCapturePhoto = () => {
     const video = videoRef.current;
     if (!video || !video.videoWidth || !video.videoHeight) return;
+    const maxSide = 1600;
+    const scale = Math.min(1, maxSide / Math.max(video.videoWidth, video.videoHeight));
     const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
+    canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+    canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.86);
     setPreviewDataUrl(dataUrl);
     setPreviewMimeType('image/jpeg');
     setCapturedImageUrl(dataUrl);
@@ -180,11 +221,15 @@ export function ScanPage() {
       return;
     }
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
       if (typeof reader.result === 'string') {
-        setPreviewDataUrl(reader.result);
-        setPreviewMimeType(file.type || 'image/jpeg');
-        setCapturedImageUrl(reader.result);
+        const optimized = await downscaleDataUrl(
+          reader.result,
+          file.type || 'image/jpeg'
+        );
+        setPreviewDataUrl(optimized.dataUrl);
+        setPreviewMimeType(optimized.mimeType);
+        setCapturedImageUrl(optimized.dataUrl);
         setScanError(null);
       }
     };
@@ -235,18 +280,33 @@ export function ScanPage() {
         }),
       });
 
-      const data = await response.json();
+      const rawText = await response.text();
+      let data: Record<string, unknown> = {};
+      try {
+        data = rawText ? (JSON.parse(rawText) as Record<string, unknown>) : {};
+      } catch {
+        data = {};
+      }
+
       if (!response.ok) {
         setScanError({
-          code: data.errorCode || 'EXTRACTION_FAILED',
+          code:
+            typeof data.errorCode === 'string'
+              ? data.errorCode
+              : response.status === 413
+              ? 'IMAGE_TOO_LARGE'
+              : 'EXTRACTION_FAILED',
           message:
-            data.message ||
-            'Could not read dishes from this photo. Try again or test with a sample menu.',
+            typeof data.message === 'string'
+              ? data.message
+              : response.status === 413
+              ? 'This photo exceeds the upload size limit. Please crop or choose a smaller JPEG image.'
+              : 'Could not read dishes from this photo. Try again or test with a sample menu.',
         });
         return;
       }
 
-      const result = data as MenuExtractionResult;
+      const result = data as unknown as MenuExtractionResult;
       if (!result.dishes || result.dishes.length === 0) {
         setScanError({
           code: 'EMPTY_MENU',

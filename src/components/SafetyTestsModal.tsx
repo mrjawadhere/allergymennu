@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check, FlaskConical, Play, X } from 'lucide-react';
 import { useAllergy } from '../context/AllergyContext';
@@ -15,6 +15,8 @@ export function SafetyTestsModal() {
   } = useAllergy();
   const navigate = useNavigate();
   const [results, setResults] = useState<DiagnosticTestResult[]>([]);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (diagnosticsOpen) {
@@ -24,11 +26,17 @@ export function SafetyTestsModal() {
 
   useEffect(() => {
     if (!diagnosticsOpen) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    closeButtonRef.current?.focus();
+
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setDiagnosticsOpen(false);
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      previousFocusRef.current?.focus();
+    };
   }, [diagnosticsOpen, setDiagnosticsOpen]);
 
   if (!diagnosticsOpen) return null;
@@ -72,6 +80,7 @@ export function SafetyTestsModal() {
             </div>
           </div>
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={() => setDiagnosticsOpen(false)}
             aria-label="Close safety engine tests"

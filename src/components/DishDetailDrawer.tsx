@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
@@ -39,6 +39,8 @@ export function DishDetailDrawer({
   const [isSending, setIsSending] = useState(false);
   const [advisorNotice, setAdvisorNotice] = useState<string | null>(null);
   const [speaking, setSpeaking] = useState(false);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     setMessages([]);
@@ -51,15 +53,20 @@ export function DishDetailDrawer({
   }, [evaluation?.dish.id]);
 
   useEffect(() => {
+    if (!evaluation) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    closeButtonRef.current?.focus();
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
       }
     };
-    if (evaluation) {
-      window.addEventListener('keydown', handleKeyDown);
-    }
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      previousFocusRef.current?.focus();
+    };
   }, [evaluation, onClose]);
 
   if (!evaluation) return null;
@@ -201,6 +208,7 @@ export function DishDetailDrawer({
             </p>
           </div>
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label={`Close ${dish.english_name} details`}
