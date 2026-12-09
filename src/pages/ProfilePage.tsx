@@ -7,12 +7,18 @@ import {
   Mic,
   MicOff,
   ShieldCheck,
+  Volume2,
 } from 'lucide-react';
 import { QUICK_PICK_ALLERGENS } from '../data/allergenDictionary';
 import { DEMO_PROFILE_DETAILS } from '../data/sampleUrduMenu';
 import { useAllergy } from '../context/AllergyContext';
 import type { SeverityLevel } from '../types/allergy';
 import { parseAllergyInput } from '../utils/safetyEngine';
+import {
+  ALERT_PRESET_META,
+  getVerdictToneSpec,
+  type AlertTonePreset,
+} from '../utils/verdictAlerts';
 
 const SEVERITY_OPTIONS: {
   value: SeverityLevel;
@@ -71,7 +77,15 @@ type SpeechWindow = Window & {
 
 export function ProfilePage() {
   const navigate = useNavigate();
-  const { profile, saveProfile } = useAllergy();
+  const {
+    profile,
+    saveProfile,
+    alertEnabled,
+    setAlertEnabled,
+    alertPreset,
+    setAlertPreset,
+    triggerVerdictAlert,
+  } = useAllergy();
 
   const [dinerName, setDinerName] = useState(profile.dinerName);
   const [allergyText, setAllergyText] = useState(profile.allergyText);
@@ -83,6 +97,7 @@ export function ProfilePage() {
   const [validationError, setValidationError] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
   const [micError, setMicError] = useState<string | null>(null);
+  const [tonePreviewStatus, setTonePreviewStatus] = useState<string | null>(null);
 
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
 
@@ -466,6 +481,109 @@ export function ProfilePage() {
               />
             </label>
           </div>
+
+          {/* Audible Verdict Alerts */}
+          <div className="space-y-3.5 border-t border-[var(--border-hairline)] pt-6">
+            <div className="flex items-start justify-between gap-4">
+              <div className="space-y-0.5">
+                <span className="block text-sm font-semibold text-[var(--text-primary)]">
+                  Audible safety alerts
+                </span>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Distinct acoustic tones for Avoid and Ask verdicts so warnings cut through noisy restaurants.
+                </p>
+              </div>
+              <label className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-inset)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] cursor-pointer shrink-0">
+                <input
+                  type="checkbox"
+                  checked={alertEnabled}
+                  onChange={(e) => setAlertEnabled(e.target.checked)}
+                  aria-label="Enable audible safety alerts for Avoid and Ask verdicts"
+                  className="h-4 w-4 accent-[var(--accent)]"
+                />
+                <span>{alertEnabled ? 'On' : 'Muted'}</span>
+              </label>
+            </div>
+
+            <div className="space-y-2">
+              <span className="block text-xs font-medium text-[var(--text-secondary)]">
+                Alert tone profile
+              </span>
+              <div
+                role="radiogroup"
+                aria-label="Alert tone profile"
+                className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 rounded-xl bg-[var(--bg-raised)] p-1"
+              >
+                {(
+                  Object.keys(ALERT_PRESET_META) as AlertTonePreset[]
+                ).map((presetKey) => {
+                  const selected = alertPreset === presetKey;
+                  return (
+                    <button
+                      key={presetKey}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => {
+                        setAlertPreset(presetKey);
+                        setTonePreviewStatus(
+                          `Selected ${ALERT_PRESET_META[presetKey].label} profile.`
+                        );
+                      }}
+                      className={`min-h-[40px] rounded-lg px-3 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                        selected
+                          ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-[0_1px_2px_rgba(14,20,32,0.08)]'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      {ALERT_PRESET_META[presetKey].label}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-xs text-[var(--text-secondary)]">
+                {ALERT_PRESET_META[alertPreset].hint}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={async () => {
+                  await triggerVerdictAlert('Avoid', { force: true });
+                  const spec = getVerdictToneSpec('Avoid', alertPreset);
+                  setTonePreviewStatus(`Played ${spec.label}`);
+                }}
+                className="btn-press inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#F8C1C3] bg-[#FDE9E9] px-3.5 py-2 text-xs font-semibold text-[#961F24] hover:brightness-97 dark:border-[#632428] dark:bg-[#381417] dark:text-[#EB9496] cursor-pointer"
+              >
+                <Volume2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Test Avoid tone</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={async () => {
+                  await triggerVerdictAlert('Ask', { force: true });
+                  const spec = getVerdictToneSpec('Ask', alertPreset);
+                  setTonePreviewStatus(`Played ${spec.label}`);
+                }}
+                className="btn-press inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#F7DA9C] bg-[#FEF3DB] px-3.5 py-2 text-xs font-semibold text-[#87490A] hover:brightness-97 dark:border-[#5D3F14] dark:bg-[#32220C] dark:text-[#ECC068] cursor-pointer"
+              >
+                <Volume2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Test Ask tone</span>
+              </button>
+            </div>
+
+            {tonePreviewStatus && (
+              <p
+                role="status"
+                aria-live="polite"
+                className="text-xs font-mono text-[var(--text-muted)]"
+              >
+                {tonePreviewStatus}
+              </p>
+            )}
+          </div>
         </div>
 
         {/* Right Live Passport Preview + Save CTA */}
@@ -517,10 +635,19 @@ export function ProfilePage() {
                 </div>
               </div>
 
-              <div className="py-3 last:pb-0 flex items-center justify-between text-xs">
+              <div className="py-3 flex items-center justify-between text-xs">
                 <dt className="text-[var(--text-secondary)]">EpiPen carried</dt>
                 <dd className="font-semibold tabular-nums text-[var(--text-primary)]">
                   {carriesEpiPen ? 'Yes' : 'No'}
+                </dd>
+              </div>
+
+              <div className="py-3 last:pb-0 flex items-center justify-between text-xs">
+                <dt className="text-[var(--text-secondary)]">Audible alerts</dt>
+                <dd className="font-semibold text-[var(--text-primary)]">
+                  {alertEnabled
+                    ? `On · ${ALERT_PRESET_META[alertPreset].label}`
+                    : 'Muted'}
                 </dd>
               </div>
             </dl>

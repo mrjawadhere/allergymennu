@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Camera,
@@ -7,20 +7,56 @@ import {
   CreditCard,
   FileText,
   HelpCircle,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
 import { DishDetailDrawer } from '../components/DishDetailDrawer';
 import { SafetyDisclaimerBanner, VerdictBadge } from '../components/SafetyUI';
 import { useAllergy } from '../context/AllergyContext';
 import type { DishEvaluation, SafetyStatus } from '../types/allergy';
+import {
+  ALERT_PRESET_META,
+  isAlertableVerdict,
+  pickMenuSummaryAlertVerdict,
+  type AlertTonePreset,
+} from '../utils/verdictAlerts';
 
 type FilterTab = 'all' | SafetyStatus;
 
 export function ResultsPage() {
-  const { safetyReport, profile, loadSampleThaiMenu, loadSampleUrduMenu } =
-    useAllergy();
+  const {
+    safetyReport,
+    profile,
+    loadSampleThaiMenu,
+    loadSampleUrduMenu,
+    alertEnabled,
+    toggleAlertEnabled,
+    alertPreset,
+    setAlertPreset,
+    lastAlertEvent,
+    triggerVerdictAlert,
+  } = useAllergy();
   const [filter, setFilter] = useState<FilterTab>('all');
   const [selectedDish, setSelectedDish] = useState<DishEvaluation | null>(null);
+  const lastSummaryAlertKeyRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!safetyReport) {
+      lastSummaryAlertKeyRef.current = null;
+      return;
+    }
+    const reportKey = `${safetyReport.detectedLanguage}:${safetyReport.evaluations
+      .map((e) => `${e.dish.id}:${e.verdict}`)
+      .join(',')}`;
+    if (lastSummaryAlertKeyRef.current === reportKey) return;
+    lastSummaryAlertKeyRef.current = reportKey;
+
+    const summaryVerdict = pickMenuSummaryAlertVerdict(safetyReport.counts);
+    if (summaryVerdict && alertEnabled) {
+      void triggerVerdictAlert(summaryVerdict);
+    }
+  }, [safetyReport, alertEnabled, triggerVerdictAlert]);
 
   if (!safetyReport) {
     return (
@@ -171,6 +207,83 @@ export function ResultsPage() {
         </div>
       </section>
 
+      {/* Audible Safety Alerts Control Bar (for noisy restaurants) */}
+      <section
+        aria-label="Audible safety alert controls"
+        className="surface-card rounded-2xl px-4 py-3 sm:px-5 flex flex-wrap items-center justify-between gap-3"
+      >
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={toggleAlertEnabled}
+            aria-pressed={alertEnabled}
+            className={`btn-press inline-flex min-h-[38px] items-center gap-2 rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              alertEnabled
+                ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                : 'border-[var(--border-hairline)] bg-[var(--bg-inset)] text-[var(--text-secondary)]'
+            }`}
+          >
+            {alertEnabled ? (
+              <Volume2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            ) : (
+              <VolumeX className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            )}
+            <span>
+              {alertEnabled ? 'Sound alerts: On' : 'Sound alerts: Muted'}
+            </span>
+          </button>
+
+          <label className="inline-flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+            <span className="font-medium">Tone:</span>
+            <select
+              aria-label="Alert tone profile"
+              value={alertPreset}
+              onChange={(e) =>
+                setAlertPreset(e.target.value as AlertTonePreset)
+              }
+              className="min-h-[36px] rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-inset)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] cursor-pointer"
+            >
+              {(Object.keys(ALERT_PRESET_META) as AlertTonePreset[]).map(
+                (key) => (
+                  <option key={key} value={key}>
+                    {ALERT_PRESET_META[key].label}
+                  </option>
+                )
+              )}
+            </select>
+          </label>
+
+          {lastAlertEvent && (
+            <span
+              role="status"
+              aria-live="polite"
+              className="text-xs font-mono text-[var(--text-muted)]"
+            >
+              Last tone: {lastAlertEvent.verdict} ({ALERT_PRESET_META[lastAlertEvent.preset].label})
+            </span>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void triggerVerdictAlert('Avoid', { force: true })}
+            className="btn-press inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#F8C1C3] bg-[#FDE9E9] px-3 py-1 text-xs font-semibold text-[#961F24] hover:brightness-97 dark:border-[#632428] dark:bg-[#381417] dark:text-[#EB9496] cursor-pointer"
+          >
+            <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Play Avoid tone</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void triggerVerdictAlert('Ask', { force: true })}
+            className="btn-press inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#F7DA9C] bg-[#FEF3DB] px-3 py-1 text-xs font-semibold text-[#87490A] hover:brightness-97 dark:border-[#5D3F14] dark:bg-[#32220C] dark:text-[#ECC068] cursor-pointer"
+          >
+            <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Play Ask tone</span>
+          </button>
+        </div>
+      </section>
+
       {/* Segmented Interactive Filter Tabs */}
       <div
         role="tablist"
@@ -226,7 +339,12 @@ export function ResultsPage() {
             <button
               key={ev.dish.id}
               type="button"
-              onClick={() => setSelectedDish(ev)}
+              onClick={() => {
+                setSelectedDish(ev);
+                if (isAlertableVerdict(ev.verdict)) {
+                  void triggerVerdictAlert(ev.verdict);
+                }
+              }}
               className="group surface-card text-left rounded-2xl p-5 hover:bg-[var(--bg-inset)]/40 transition-colors duration-150 flex flex-col justify-between gap-3.5 cursor-pointer"
             >
               <div className="flex items-start justify-between gap-3">

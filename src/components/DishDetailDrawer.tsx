@@ -10,6 +10,7 @@ import {
 import { useAllergy } from '../context/AllergyContext';
 import type { ChatMessage, DishEvaluation } from '../types/allergy';
 import { sanitizeSafetyCopy } from '../utils/safetyEngine';
+import { isAlertableVerdict } from '../utils/verdictAlerts';
 import { SafetyDisclaimerBanner, VerdictBadge } from './SafetyUI';
 
 const LANGUAGE_TO_LOCALE: Record<string, string> = {
@@ -33,7 +34,7 @@ export function DishDetailDrawer({
   detectedLanguage: string;
   onClose: () => void;
 }) {
-  const { profile } = useAllergy();
+  const { profile, triggerVerdictAlert } = useAllergy();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [isSending, setIsSending] = useState(false);
@@ -184,8 +185,23 @@ export function DishDetailDrawer({
         {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-[var(--border-hairline)] bg-[var(--bg-card)] px-5 py-4">
           <div className="min-w-0 space-y-1">
-            <div className="flex flex-wrap items-baseline gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               <VerdictBadge verdict={verdict} size="md" />
+              {isAlertableVerdict(verdict) && (
+                <button
+                  type="button"
+                  onClick={() => void triggerVerdictAlert(verdict, { force: true })}
+                  aria-label={`Replay ${verdict} alert tone`}
+                  className={`btn-press inline-flex min-h-[30px] items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-xs font-semibold cursor-pointer ${
+                    verdict === 'Avoid'
+                      ? 'border-[#F8C1C3] bg-[#FDE9E9] text-[#961F24] dark:border-[#632428] dark:bg-[#381417] dark:text-[#EB9496]'
+                      : 'border-[#F7DA9C] bg-[#FEF3DB] text-[#87490A] dark:border-[#5D3F14] dark:bg-[#32220C] dark:text-[#ECC068]'
+                  }`}
+                >
+                  <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Replay {verdict} tone</span>
+                </button>
+              )}
               {dish.price && (
                 <span className="text-xs font-mono tabular-nums text-[var(--text-muted)]">
                   {dish.price}

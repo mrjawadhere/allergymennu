@@ -36,6 +36,7 @@ Large language models excel at multimodal OCR and culinary translation, **not** 
 - **Live Camera, Upload & Instant Demos (`/scan`):** Rear-camera viewfinder (`getUserMedia`) with torch/camera-flip controls, drag-and-drop photo upload, and instant offline-capable **Sample Thai Menu** and **Sample Urdu (`اردو`) Menu** demos.
 - **Full Urdu (`اردو`) & Thai Script Support:** Calibrated Nastaliq (`Noto Nastaliq Urdu`) RTL rendering for Urdu menus and waiter cards alongside `Noto Sans Thai` and logical CSS directional dividers.
 - **Interactive Dish Inspector & AI Dish Advisor (`/results`):** Filter dishes by `Safe`, `Ask`, or `Avoid`, inspect OCR confidence and hidden components, and ask dish-specific follow-up questions in an accessible modal drawer.
+- **Custom Audible Safety Alerts (`Avoid` & `Ask`):** Built-in Web Audio API synthesizer (`src/utils/verdictAlerts.ts`) plays distinct acoustic warning patterns (`High-clarity`, `Noisy venue boost`, or `Soft chime`) for `Avoid` and `Ask` verdicts—designed to cut through noisy restaurants, with per-dish replay and mute controls persisted in `localStorage`.
 - **Table-Ready Waiter Card (`/waiter-card`):** High-contrast server card in 20+ languages with Web Speech pronunciation playback, copy-to-clipboard, and print-friendly styling.
 - **Built-in Deterministic Test Suite & Accessibility:** Run live safety-engine self-tests inside the app (`SafetyTestsModal.tsx`) or via `npm test`, with keyboard skip-links, dialog focus restoration, `prefers-reduced-motion` support, and high-contrast semantic status badges (`✓ Safe`, `? Ask`, `✕ Avoid`).
 
@@ -116,7 +117,9 @@ allergymenu/
 │   └── utils/
 │       ├── safetyEngine.ts                       # Deterministic allergen classifier, OCR confidence gate, synonym matcher, and sanitizeSafetyCopy()
 │       ├── safetyEngine.test.ts                  # Comprehensive unit test suite (tsx --test) verifying Safe/Ask/Avoid determinism and guardrails
-│       └── safetyDiagnostics.ts                  # Browser-callable test runner definitions powering SafetyTestsModal.tsx
+│       ├── safetyDiagnostics.ts                  # Browser-callable test runner definitions powering SafetyTestsModal.tsx
+│       ├── verdictAlerts.ts                      # Web Audio API tone presets & synthesizer for Avoid/Ask warnings in noisy venues
+│       └── verdictAlerts.test.ts                 # Unit tests verifying Avoid/Ask tone contours, presets, and Safe silence rules
 │
 └── reference-skills/                             # Archived engineering & accessibility skill docs (reference-only checklists; not active AI Studio plugins)
     ├── INDEX.md                                  # Master index mapping all 15 external skills + AI Studio built-in equivalents

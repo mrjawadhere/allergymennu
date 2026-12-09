@@ -1,4 +1,11 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { SAMPLE_THAI_MENU, SAMPLE_THAI_MENU_IMAGE } from '../data/sampleThaiMenu';
 import {
   DEMO_PROFILE_DETAILS,
@@ -9,11 +16,20 @@ import type {
   AllergyProfile,
   MenuExtractionResult,
   MenuSafetyReport,
+  SafetyStatus,
 } from '../types/allergy';
 import { evaluateMenuSafety } from '../utils/safetyEngine';
+import {
+  isAlertableVerdict,
+  playVerdictAlertTone,
+  type AlertTonePreset,
+  type AlertableVerdict,
+} from '../utils/verdictAlerts';
 
 const PROFILE_STORAGE_KEY = 'allergymenu_profile_v1';
 const THEME_STORAGE_KEY = 'allergymenu_theme_v1';
+const ALERT_ENABLED_STORAGE_KEY = 'allergymenu_alert_enabled_v1';
+const ALERT_PRESET_STORAGE_KEY = 'allergymenu_alert_preset_v1';
 
 export const DEFAULT_PROFILE: AllergyProfile = {
   dinerName: DEMO_PROFILE_DETAILS.dinerName,
@@ -29,11 +45,27 @@ export interface ScanErrorState {
   message: string;
 }
 
+export interface VerdictAlertEvent {
+  verdict: AlertableVerdict;
+  preset: AlertTonePreset;
+  timestamp: number;
+}
+
 interface AllergyContextValue {
   profile: AllergyProfile;
   saveProfile: (next: Omit<AllergyProfile, 'updatedAt'>) => void;
   theme: 'light' | 'dark';
   toggleTheme: () => void;
+  alertEnabled: boolean;
+  setAlertEnabled: (enabled: boolean) => void;
+  toggleAlertEnabled: () => void;
+  alertPreset: AlertTonePreset;
+  setAlertPreset: (preset: AlertTonePreset) => void;
+  lastAlertEvent: VerdictAlertEvent | null;
+  triggerVerdictAlert: (
+    verdict: SafetyStatus,
+    options?: { force?: boolean; presetOverride?: AlertTonePreset }
+  ) => Promise<void>;
   extractionResult: MenuExtractionResult | null;
   setExtractionResult: (result: MenuExtractionResult | null) => void;
   safetyReport: MenuSafetyReport | null;
@@ -96,9 +128,44 @@ function loadInitialTheme(): 'light' | 'dark' {
   return 'light';
 }
 
+function loadInitialAlertEnabled(): boolean {
+  try {
+    const stored = window.localStorage.getItem(ALERT_ENABLED_STORAGE_KEY);
+    if (stored === 'false') return false;
+    if (stored === 'true') return true;
+  } catch {
+    // ignore storage errors
+  }
+  return true;
+}
+
+function loadInitialAlertPreset(): AlertTonePreset {
+  try {
+    const stored = window.localStorage.getItem(ALERT_PRESET_STORAGE_KEY);
+    if (
+      stored === 'high-clarity' ||
+      stored === 'noisy-venue' ||
+      stored === 'soft-chime'
+    ) {
+      return stored;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return 'high-clarity';
+}
+
 export function AllergyProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<AllergyProfile>(loadInitialProfile);
   const [theme, setTheme] = useState<'light' | 'dark'>(loadInitialTheme);
+  const [alertEnabled, setAlertEnabledState] = useState<boolean>(
+    loadInitialAlertEnabled
+  );
+  const [alertPreset, setAlertPresetState] = useState<AlertTonePreset>(
+    loadInitialAlertPreset
+  );
+  const [lastAlertEvent, setLastAlertEvent] =
+    useState<VerdictAlertEvent | null>(null);
   const [extractionResult, setExtractionResult] =
     useState<MenuExtractionResult | null>(null);
   const [capturedImageUrl, setCapturedImageUrl] = useState<string | null>(null);
@@ -118,6 +185,62 @@ export function AllergyProvider({ children }: { children: React.ReactNode }) {
       // ignore
     }
   }, [theme]);
+
+  const setAlertEnabled = useCallback((enabled: boolean) => {
+    setAlertEnabledState(enabled);
+    try {
+      window.localStorage.setItem(ALERT_ENABLED_STORAGE_KEY, String(enabled));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const toggleAlertEnabled = useCallback(() => {
+    setAlertEnabledState((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(ALERT_ENABLED_STORAGE_KEY, String(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
+  const setAlertPreset = useCallback((preset: AlertTonePreset) => {
+    setAlertPresetState(preset);
+    try {
+      window.localStorage.setItem(ALERT_PRESET_STORAGE_KEY, preset);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const triggerVerdictAlert = useCallback(
+    async (
+      verdict: SafetyStatus,
+      options?: { force?: boolean; presetOverride?: AlertTonePreset }
+    ) => {
+      if (!isAlertableVerdict(verdict)) return;
+      const shouldPlay = options?.force === true || alertEnabled;
+      if (!shouldPlay) return;
+
+      const activePreset = options?.presetOverride ?? alertPreset;
+      const spec = await playVerdictAlertTone(verdict, {
+        preset: activePreset,
+        enabled: true,
+      });
+
+      if (spec) {
+        setLastAlertEvent({
+          verdict: spec.verdict,
+          preset: spec.preset,
+          timestamp: Date.now(),
+        });
+      }
+    },
+    [alertEnabled, alertPreset]
+  );
 
   const saveProfile = (next: Omit<AllergyProfile, 'updatedAt'>) => {
     const full: AllergyProfile = {
@@ -206,6 +329,13 @@ export function AllergyProvider({ children }: { children: React.ReactNode }) {
         saveProfile,
         theme,
         toggleTheme,
+        alertEnabled,
+        setAlertEnabled,
+        toggleAlertEnabled,
+        alertPreset,
+        setAlertPreset,
+        lastAlertEvent,
+        triggerVerdictAlert,
         extractionResult,
         setExtractionResult,
         safetyReport,
