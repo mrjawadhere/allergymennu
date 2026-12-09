@@ -83,28 +83,36 @@ export function HomePage() {
   };
 
   return (
-    <main className="mx-auto max-w-6xl px-4 sm:px-6 pt-8 pb-16 md:pt-14 md:pb-24 space-y-20 md:space-y-28">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="mx-auto max-w-6xl px-4 sm:px-6 pt-6 pb-14 md:pt-11 md:pb-20 space-y-14 md:space-y-20 focus:outline-none"
+    >
       {/* Hero Section: One dominant primary CTA + composed dining stage */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
         <div className="lg:col-span-6 space-y-7">
-          <div className="space-y-5">
+          <div className="space-y-5 animate-hero-rise">
             <h1
-              className="font-display text-[clamp(2.35rem,4.4vw,4rem)] font-semibold tracking-[-0.024em] leading-[1.06] text-[var(--text-primary)]"
+              className="font-display text-[clamp(2.2rem,3.6vw,3.35rem)] font-semibold tracking-[-0.024em] leading-[1.08] text-[var(--text-primary)]"
               style={{ textWrap: 'balance' }}
             >
-              Eat anywhere. Know every ingredient.
+              Every foreign menu,{' '}
+              <span className="text-[var(--accent)]">
+                decoded before the first bite.
+              </span>
             </h1>
             <p
               className="text-base sm:text-lg text-[var(--text-secondary)] leading-[1.55] max-w-[34rem]"
               style={{ textWrap: 'pretty' }}
             >
-              Point your camera at any foreign menu. Instant allergen checks,
-              hidden-sauce flags, and kitchen-ready waiter cards in local script.
+              Point your camera at Thai, Urdu, Japanese, or street-stall print.
+              Deterministic rules inspect listed ingredients, flag hidden oils and
+              pastes, and prepare a table-ready waiter card.
             </p>
           </div>
 
           {/* Tip 20: Oversized primary CTA (~1.7x secondary) with em padding & radius */}
-          <div className="space-y-4">
+          <div className="space-y-4 animate-hero-rise-delay-1">
             <div className="flex flex-wrap items-center gap-4">
               <Link
                 to="/scan"
@@ -123,7 +131,7 @@ export function HomePage() {
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
               <button
                 type="button"
                 onClick={handleTrySampleUrdu}
@@ -133,17 +141,20 @@ export function HomePage() {
               </button>
               <Link
                 to="/profile"
-                className="inline-flex items-center gap-1.5 font-medium text-[var(--accent)] hover:underline underline-offset-4"
+                className="group inline-flex items-center gap-1.5 font-medium text-[var(--accent)] hover:underline underline-offset-4"
               >
                 <span>Set your allergy passport</span>
-                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                <ArrowRight
+                  className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
               </Link>
             </div>
           </div>
         </div>
 
-        {/* Right Visual Stage: Real dining photo + tactile menu decoder card */}
-        <div className="lg:col-span-6 space-y-4">
+        {/* Right Visual Stage: Real dining photo with optical scan sweep + tactile menu decoder card */}
+        <div className="lg:col-span-6 space-y-5 animate-hero-rise-delay-2">
           <div className="relative overflow-hidden rounded-2xl surface-card aspect-16/10">
             {!heroImgFailed ? (
               <img
@@ -158,6 +169,25 @@ export function HomePage() {
                 Bangkok street-cafe menu scanning preview
               </div>
             )}
+
+            {/* Subtle optical viewfinder corners & sweeping scan plane */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-black/10"
+            >
+              <span className="absolute top-3.5 left-3.5 h-4 w-4 border-t-2 border-l-2 border-white/75 rounded-tl-sm" />
+              <span className="absolute top-3.5 right-3.5 h-4 w-4 border-t-2 border-r-2 border-white/75 rounded-tr-sm" />
+              <span className="absolute bottom-3.5 left-3.5 h-4 w-4 border-b-2 border-l-2 border-white/75 rounded-bl-sm" />
+              <span className="absolute bottom-3.5 right-3.5 h-4 w-4 border-b-2 border-r-2 border-white/75 rounded-br-sm" />
+
+              <div
+                className="animate-hero-sweep absolute inset-x-0 top-0 h-20 border-b border-white/80"
+                style={{
+                  background:
+                    'linear-gradient(to bottom, transparent, rgba(76, 116, 230, 0.22))',
+                }}
+              />
+            </div>
           </div>
 
           <section
@@ -192,47 +222,49 @@ export function HomePage() {
               </div>
             </div>
 
-            <div className="flex items-start justify-between gap-4 border-t border-[var(--border-hairline)] pt-4">
-              <div className="space-y-1 min-w-0">
-                <div className="flex flex-wrap items-baseline gap-2.5">
-                  <h2 className="font-display text-base font-semibold text-[var(--text-primary)]">
-                    {selectedPreview.english}
-                  </h2>
-                  <span
-                    dir={selectedPreview.script === 'urdu' ? 'rtl' : undefined}
-                    className={`${
-                      selectedPreview.script === 'urdu'
-                        ? 'font-urdu text-base'
-                        : 'font-thai text-sm'
-                    } text-[var(--text-secondary)]`}
-                  >
-                    {selectedPreview.original}
-                  </span>
+            <div key={selectedPreview.id} className="animate-verdict-swap space-y-4">
+              <div className="flex items-start justify-between gap-4 border-t border-[var(--border-hairline)] pt-4">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-baseline gap-2.5">
+                    <h2 className="font-display text-base font-semibold text-[var(--text-primary)]">
+                      {selectedPreview.english}
+                    </h2>
+                    <span
+                      dir={selectedPreview.script === 'urdu' ? 'rtl' : undefined}
+                      className={`${
+                        selectedPreview.script === 'urdu'
+                          ? 'font-urdu text-base'
+                          : 'font-thai text-sm'
+                      } text-[var(--text-secondary)]`}
+                    >
+                      {selectedPreview.original}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                    {selectedPreview.reason}
+                  </p>
                 </div>
-                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                  {selectedPreview.reason}
-                </p>
+                <VerdictBadge verdict={selectedPreview.verdict} size="md" />
               </div>
-              <VerdictBadge verdict={selectedPreview.verdict} size="md" />
-            </div>
 
-            {/* Clean two-column evidence split with hairline divider, zero nested cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-[var(--border-hairline)] pt-4 text-xs">
-              <div className="space-y-1">
-                <p className="font-semibold text-[var(--text-primary)]">
-                  Seen on the menu
-                </p>
-                <p className="text-[var(--text-secondary)] leading-relaxed">
-                  {selectedPreview.seen}
-                </p>
-              </div>
-              <div className="space-y-1 sm:border-l sm:border-[var(--border-hairline)] sm:pl-4">
-                <p className="font-semibold text-[var(--text-primary)]">
-                  Possible, not shown
-                </p>
-                <p className="text-[var(--text-secondary)] leading-relaxed">
-                  {selectedPreview.hidden}
-                </p>
+              {/* Clean two-column evidence split with hairline divider, zero nested cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-[var(--border-hairline)] pt-4 text-xs">
+                <div className="space-y-1">
+                  <p className="font-semibold text-[var(--text-primary)]">
+                    Seen on the menu
+                  </p>
+                  <p className="text-[var(--text-secondary)] leading-relaxed">
+                    {selectedPreview.seen}
+                  </p>
+                </div>
+                <div className="space-y-1 sm:border-s sm:border-[var(--border-hairline)] sm:ps-4">
+                  <p className="font-semibold text-[var(--text-primary)]">
+                    Possible, not shown
+                  </p>
+                  <p className="text-[var(--text-secondary)] leading-relaxed">
+                    {selectedPreview.hidden}
+                  </p>
+                </div>
               </div>
             </div>
           </section>
@@ -295,10 +327,10 @@ export function HomePage() {
               </div>
               <Link
                 to={item.to}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent)] hover:underline underline-offset-4 w-fit"
+                className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent)] hover:underline underline-offset-4 w-fit"
               >
                 <span>{item.cta}</span>
-                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
               </Link>
             </div>
           ))}
@@ -344,10 +376,10 @@ export function HomePage() {
             <button
               type="button"
               onClick={handleTrySampleThai}
-              className="btn-press inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[var(--ink-btn)] px-4 py-1.5 text-xs font-semibold text-[var(--ink-btn-fg)] hover:bg-[var(--ink-btn-hover)] whitespace-nowrap shrink-0 cursor-pointer"
+              className="group btn-press inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[var(--ink-btn)] px-4 py-1.5 text-xs font-semibold text-[var(--ink-btn-fg)] hover:bg-[var(--ink-btn-hover)] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>Run Thai demo</span>
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
             </button>
           </div>
 
@@ -363,10 +395,10 @@ export function HomePage() {
             <button
               type="button"
               onClick={handleTrySampleUrdu}
-              className="btn-press inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)] px-4 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)] whitespace-nowrap shrink-0 cursor-pointer"
+              className="group btn-press inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)] px-4 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>Run Urdu demo</span>
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
             </button>
           </div>
 
@@ -381,10 +413,10 @@ export function HomePage() {
             </div>
             <Link
               to="/profile"
-              className="inline-flex min-h-[38px] items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+              className="group inline-flex min-h-[38px] items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
             >
               <span>Edit passport</span>
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>
           </div>
         </div>

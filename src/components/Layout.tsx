@@ -138,20 +138,20 @@ export function Footer() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-5 text-xs font-medium text-[var(--text-secondary)]">
-          <Link to="/profile" className="hover:text-[var(--text-primary)] py-2 transition-colors">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-[var(--text-secondary)]">
+          <Link to="/profile" className="hover:text-[var(--text-primary)] py-2 transition-colors whitespace-nowrap">
             Allergy passport
           </Link>
-          <Link to="/scan" className="hover:text-[var(--text-primary)] py-2 transition-colors">
+          <Link to="/scan" className="hover:text-[var(--text-primary)] py-2 transition-colors whitespace-nowrap">
             Scanner
           </Link>
-          <Link to="/waiter-card" className="hover:text-[var(--text-primary)] py-2 transition-colors">
+          <Link to="/waiter-card" className="hover:text-[var(--text-primary)] py-2 transition-colors whitespace-nowrap">
             Waiter card
           </Link>
           <button
             type="button"
             onClick={() => setDiagnosticsOpen(true)}
-            className="hover:text-[var(--text-primary)] underline decoration-[var(--border-strong)] underline-offset-4 py-2 cursor-pointer transition-colors"
+            className="hover:text-[var(--text-primary)] underline decoration-[var(--border-strong)] underline-offset-4 py-2 cursor-pointer transition-colors whitespace-nowrap"
           >
             Safety engine tests
           </button>

@@ -165,7 +165,11 @@ export function WaiterCardPage() {
   const isUrdu = cardData.languageCode === 'ur';
 
   return (
-    <main className="mx-auto max-w-5xl px-4 sm:px-6 py-8 md:py-12 space-y-6">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="mx-auto max-w-5xl px-4 sm:px-6 py-7 md:py-10 space-y-6 focus:outline-none"
+    >
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1">
           <h1

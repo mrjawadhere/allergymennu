@@ -1,6 +1,6 @@
 # AllergyMenu
 
-**Eat anywhere. Know every ingredient.**  
+**Every foreign menu, decoded before the first bite.**  
 AllergyMenu is a mobile-first web application that helps travelers with serious food allergies decode foreign-language restaurant menus using Google AI multimodal models (**Gemma** and **Gemini** via `@google/genai`) paired with a **deterministic TypeScript safety engine**.
 
 > **Safety Notice:** Menu scan results and translations are an informational guide only. Always confirm ingredients, cooking oils, sauces, and cross-contact practices directly with restaurant staff before ordering.

@@ -307,7 +307,11 @@ export function ScanPage() {
 
   if (scanError && !isAnalyzing) {
     return (
-      <main className="mx-auto max-w-3xl px-4 sm:px-6 py-8 md:py-12 space-y-6">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto max-w-3xl px-4 sm:px-6 py-7 md:py-10 space-y-6 focus:outline-none"
+      >
         <ActivePassportStrip allergyText={profile.allergyText} />
 
         <section
@@ -372,7 +376,11 @@ export function ScanPage() {
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-4 sm:px-6 py-8 md:py-12 space-y-6">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="mx-auto max-w-5xl px-4 sm:px-6 py-7 md:py-10 space-y-6 focus:outline-none"
+    >
       <ActivePassportStrip allergyText={profile.allergyText} />
 
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">

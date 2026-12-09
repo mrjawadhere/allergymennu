@@ -192,8 +192,12 @@ export function ProfilePage() {
   };
 
   return (
-    <main className="mx-auto max-w-6xl px-4 sm:px-6 py-8 md:py-12">
-      <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="mx-auto max-w-6xl px-4 sm:px-6 py-7 md:py-10 focus:outline-none"
+    >
+      <div className="mb-7 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-2 max-w-2xl">
           <h1
             className="font-display text-2xl md:text-3xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]"

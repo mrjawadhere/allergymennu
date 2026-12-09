@@ -24,7 +24,11 @@ export function ResultsPage() {
 
   if (!safetyReport) {
     return (
-      <main className="mx-auto max-w-4xl px-4 sm:px-6 py-10 md:py-16 space-y-6">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto max-w-4xl px-4 sm:px-6 py-8 md:py-12 space-y-6 focus:outline-none"
+      >
         <SafetyDisclaimerBanner />
         <div className="surface-card rounded-2xl p-8 sm:p-10 text-center space-y-4">
           <h1 className="font-display text-2xl font-semibold text-[var(--text-primary)]">
@@ -89,7 +93,11 @@ export function ResultsPage() {
   ];
 
   return (
-    <main className="mx-auto max-w-6xl px-4 sm:px-6 py-8 md:py-10 space-y-6">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="mx-auto max-w-6xl px-4 sm:px-6 py-7 md:py-10 space-y-6 focus:outline-none"
+    >
       <SafetyDisclaimerBanner isSample={safetyReport.isSample} />
 
       {/* Header + Actions */}
