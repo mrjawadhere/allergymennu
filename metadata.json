@@ -1,0 +1,6 @@
+{
+  "name": "AllergyMenu",
+  "description": "Eat anywhere. Know every ingredient. Instant foreign menu allergen intelligence, deterministic safety verdicts, and kitchen-ready waiter cards.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
