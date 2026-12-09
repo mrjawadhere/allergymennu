@@ -195,11 +195,14 @@ export function ProfilePage() {
     <main className="mx-auto max-w-6xl px-4 sm:px-6 py-8 md:py-12">
       <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-2 max-w-2xl">
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-[#09090B] dark:text-white">
-            Personal Allergy Passport
+          <h1
+            className="font-display text-2xl md:text-3xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]"
+            style={{ textWrap: 'balance' }}
+          >
+            Personal allergy passport
           </h1>
-          <p className="text-sm md:text-base text-[#52525B] dark:text-[#A1A1AA]">
-            Saved locally on your device. Every menu scan and Waiter Card reads
+          <p className="text-sm sm:text-base text-[var(--text-secondary)]">
+            Saved locally on your device. Every menu scan and waiter card reads
             directly from this profile.
           </p>
         </div>
@@ -207,9 +210,9 @@ export function ProfilePage() {
         <button
           type="button"
           onClick={handleFillDemoDetails}
-          className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#E4E4E7] bg-white px-4 py-2 text-xs font-semibold text-[#09090B] hover:bg-[#F4F4F5] dark:border-[#27272A] dark:bg-[#141418] dark:text-white dark:hover:bg-[#1F1F24] whitespace-nowrap shrink-0 self-start sm:self-auto cursor-pointer"
+          className="btn-press inline-flex min-h-[40px] items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-raised)] whitespace-nowrap shrink-0 self-start sm:self-auto cursor-pointer"
         >
-          Load Demo Details
+          Load demo details
         </button>
       </div>
 
@@ -218,53 +221,54 @@ export function ProfilePage() {
         className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
       >
         {/* Left Form Column */}
-        <div className="lg:col-span-7 space-y-6 rounded-2xl border border-[#E4E4E7] bg-white p-5 sm:p-6 dark:border-[#27272A] dark:bg-[#141418]">
+        <div className="lg:col-span-7 surface-card rounded-2xl p-6 sm:p-7 space-y-7">
           {/* Diner Name */}
           <div className="space-y-2">
             <label
               htmlFor="diner-name"
-              className="block text-sm font-semibold text-[#09090B] dark:text-white"
+              className="block text-sm font-semibold text-[var(--text-primary)]"
             >
               Diner name (optional)
             </label>
             <input
               id="diner-name"
               type="text"
+              autoComplete="name"
               value={dinerName}
               onChange={(e) => setDinerName(e.target.value)}
-              placeholder="e.g., Maya Chen"
-              className="min-h-[48px] w-full rounded-xl border border-[#E4E4E7] bg-[#F7F7F8] px-4 text-sm text-[#09090B] placeholder:text-[#71717A] dark:border-[#27272A] dark:bg-[#0B0B0D] dark:text-white"
+              placeholder="e.g., Jawad Ahmed"
+              className="min-h-[44px] w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-inset)] px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
             />
           </div>
 
           {/* Primary Allergy Input + Voice + Quick Picks */}
-          <div className="space-y-3">
+          <div className="space-y-3 border-t border-[var(--border-hairline)] pt-6">
             <div className="flex items-center justify-between gap-2">
               <label
                 htmlFor="allergy-input"
-                className="block text-sm font-semibold text-[#09090B] dark:text-white"
+                className="block text-sm font-semibold text-[var(--text-primary)]"
               >
-                Allergies & avoided derivatives
+                Allergies and avoided derivatives
               </label>
               {speechSupported && (
                 <button
                   type="button"
                   onClick={handleToggleVoice}
-                  className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`btn-press inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
                     listening
-                      ? 'border-[#991B1B] bg-[#FEE2E2] text-[#991B1B]'
-                      : 'border-[#E4E4E7] bg-[#F7F7F8] text-[#09090B] hover:bg-[#E4E4E7]/60 dark:border-[#27272A] dark:bg-[#1F1F24] dark:text-white'
+                      ? 'border-[#F8C1C3] bg-[#FDE9E9] text-[#961F24] dark:border-[#632428] dark:bg-[#381417] dark:text-[#EB9496]'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-inset)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
                   }`}
                 >
                   {listening ? (
                     <>
                       <MicOff className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Stop Voice</span>
+                      <span>Stop voice</span>
                     </>
                   ) : (
                     <>
                       <Mic className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Voice Input</span>
+                      <span>Voice input</span>
                     </>
                   )}
                 </button>
@@ -280,14 +284,11 @@ export function ProfilePage() {
                 setValidationError(null);
               }}
               placeholder="e.g., peanuts, including peanut oil"
-              className="w-full rounded-xl border border-[#E4E4E7] bg-[#F7F7F8] px-4 py-3 text-base text-[#09090B] placeholder:text-[#71717A] dark:border-[#27272A] dark:bg-[#0B0B0D] dark:text-white"
+              className="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-inset)] px-4 py-3 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
             />
 
             {micError && (
-              <p
-                role="status"
-                className="text-xs text-[#92400E] dark:text-[#FCD34D]"
-              >
+              <p role="status" className="text-xs text-[#87490A] dark:text-[#ECC068]">
                 {micError}
               </p>
             )}
@@ -295,15 +296,15 @@ export function ProfilePage() {
             {validationError && (
               <p
                 role="alert"
-                className="text-xs font-medium text-[#991B1B] dark:text-[#FCA5A5]"
+                className="text-xs font-medium text-[#961F24] dark:text-[#EB9496]"
               >
                 {validationError}
               </p>
             )}
 
-            {/* Quick-pick Allergen Chips */}
-            <div className="space-y-2">
-              <p className="text-xs font-medium text-[#52525B] dark:text-[#A1A1AA]">
+            {/* Quick-pick Allergen Buttons */}
+            <div className="space-y-2 pt-1">
+              <p className="text-xs font-medium text-[var(--text-secondary)]">
                 Quick-add common allergens
               </p>
               <div className="flex flex-wrap gap-2">
@@ -316,10 +317,10 @@ export function ProfilePage() {
                       key={chip.label}
                       type="button"
                       onClick={() => handleQuickPick(chip.value)}
-                      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                      className={`btn-press inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-semibold cursor-pointer ${
                         active
-                          ? 'border-[#09090B] bg-[#09090B] text-white dark:border-white dark:bg-white dark:text-[#09090B]'
-                          : 'border-[#E4E4E7] bg-[#F7F7F8] text-[#09090B] hover:bg-[#E4E4E7]/70 dark:border-[#27272A] dark:bg-[#1F1F24] dark:text-white dark:hover:bg-[#27272A]'
+                          ? 'border-[var(--ink-btn)] bg-[var(--ink-btn)] text-[var(--ink-btn-fg)]'
+                          : 'border-[var(--border-hairline)] bg-[var(--bg-inset)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
                       }`}
                     >
                       {active && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -331,9 +332,9 @@ export function ProfilePage() {
                   <button
                     type="button"
                     onClick={() => setAllergyText('')}
-                    className="inline-flex min-h-[44px] items-center rounded-xl border border-[#E4E4E7] px-3 py-2 text-xs font-medium text-[#52525B] hover:text-[#09090B] dark:border-[#27272A] dark:text-[#A1A1AA] dark:hover:text-white"
+                    className="btn-press inline-flex min-h-[40px] items-center rounded-lg border border-[var(--border-hairline)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
                   >
-                    Clear
+                    Clear allergies
                   </button>
                 )}
               </div>
@@ -342,31 +343,31 @@ export function ProfilePage() {
             {/* Live Synonym Recognition Status */}
             <div
               aria-live="polite"
-              className="rounded-xl border border-[#E4E4E7] bg-[#F7F7F8] p-4 dark:border-[#27272A] dark:bg-[#0B0B0D] space-y-2"
+              className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-inset)] p-4 space-y-1.5"
             >
               {parsedAllergy.isRecognized ? (
                 <>
-                  <div className="flex items-center gap-2 text-xs font-semibold text-[#166534] dark:text-[#86EFAC]">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[#146538] dark:text-[#7CD9A3]">
                     <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>
-                      Recognized Allergen{' '}
+                      Recognized allergen{' '}
                       {parsedAllergy.recognizedFamilies.length > 1
-                        ? 'Families'
-                        : 'Family'}
+                        ? 'families'
+                        : 'family'}
                       :{' '}
                       {parsedAllergy.recognizedFamilies
                         .map((f) => f.label)
                         .join(', ')}
                     </span>
                   </div>
-                  <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] font-mono leading-relaxed">
-                    Auto-flagged synonyms:{' '}
+                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                    Auto-flagged terms:{' '}
                     {parsedAllergy.matchedSynonyms.slice(0, 12).join(', ')}
                     {parsedAllergy.matchedSynonyms.length > 12 ? '…' : ''}
                   </p>
                 </>
               ) : (
-                <div className="flex items-start gap-2 text-xs text-[#92400E] dark:text-[#FCD34D]">
+                <div className="flex items-start gap-2 text-xs text-[#87490A] dark:text-[#ECC068]">
                   <AlertTriangle
                     className="w-4 h-4 mt-0.5 shrink-0"
                     aria-hidden="true"
@@ -380,10 +381,9 @@ export function ProfilePage() {
                           })`
                         : 'Enter an allergen to activate synonym matching'}
                     </p>
-                    <p className="text-[#52525B] dark:text-[#A1A1AA]">
-                      Because safety rules never guess on unknown terms, every
-                      dish will automatically default to Ask until confirmed with
-                      the kitchen.
+                    <p className="text-[var(--text-secondary)]">
+                      Safety rules never guess on unknown terms, so every dish
+                      defaults to Ask until confirmed with the kitchen.
                     </p>
                   </div>
                 </div>
@@ -392,14 +392,14 @@ export function ProfilePage() {
           </div>
 
           {/* Severity Segmented Control */}
-          <div className="space-y-2.5">
-            <span className="block text-sm font-semibold text-[#09090B] dark:text-white">
+          <div className="space-y-2.5 border-t border-[var(--border-hairline)] pt-6">
+            <span className="block text-sm font-semibold text-[var(--text-primary)]">
               Reaction severity
             </span>
             <div
               role="radiogroup"
               aria-label="Reaction severity"
-              className="grid grid-cols-2 sm:grid-cols-4 gap-2"
+              className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 rounded-xl bg-[var(--bg-raised)] p-1"
             >
               {SEVERITY_OPTIONS.map((opt) => {
                 const selected = severity === opt.value;
@@ -410,10 +410,10 @@ export function ProfilePage() {
                     role="radio"
                     aria-checked={selected}
                     onClick={() => setSeverity(opt.value)}
-                    className={`min-h-[48px] rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+                    className={`min-h-[42px] rounded-lg px-3 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                       selected
-                        ? 'border-[#09090B] bg-[#09090B] text-white dark:border-white dark:bg-white dark:text-[#09090B]'
-                        : 'border-[#E4E4E7] bg-[#F7F7F8] text-[#3F3F46] hover:border-[#09090B]/40 dark:border-[#27272A] dark:bg-[#0B0B0D] dark:text-[#D4D4D8]'
+                        ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-[0_1px_2px_rgba(14,20,32,0.08)]'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     {opt.label}
@@ -421,36 +421,36 @@ export function ProfilePage() {
                 );
               })}
             </div>
-            <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
+            <p className="text-xs text-[var(--text-secondary)]">
               {selectedSeverityObj.hint}
             </p>
           </div>
 
           {/* Safety Toggles */}
-          <div className="space-y-3 pt-1">
-            <label className="flex min-h-[48px] items-center justify-between gap-4 rounded-xl border border-[#E4E4E7] bg-[#F7F7F8] px-4 py-3 cursor-pointer dark:border-[#27272A] dark:bg-[#0B0B0D]">
+          <div className="space-y-3 border-t border-[var(--border-hairline)] pt-6">
+            <label className="flex min-h-[48px] items-center justify-between gap-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-inset)] px-4 py-3 cursor-pointer">
               <div>
-                <span className="block text-sm font-semibold text-[#09090B] dark:text-white">
+                <span className="block text-sm font-semibold text-[var(--text-primary)]">
                   I carry an epinephrine auto-injector (EpiPen)
                 </span>
-                <span className="block text-xs text-[#52525B] dark:text-[#A1A1AA]">
-                  Included on your translated Waiter Card for emergency clarity.
+                <span className="block text-xs text-[var(--text-secondary)]">
+                  Included on your translated waiter card for emergency clarity.
                 </span>
               </div>
               <input
                 type="checkbox"
                 checked={carriesEpiPen}
                 onChange={(e) => setCarriesEpiPen(e.target.checked)}
-                className="h-5 w-5 accent-[#09090B] dark:accent-white"
+                className="h-5 w-5 accent-[var(--accent)] shrink-0"
               />
             </label>
 
-            <label className="flex min-h-[48px] items-center justify-between gap-4 rounded-xl border border-[#E4E4E7] bg-[#F7F7F8] px-4 py-3 cursor-pointer dark:border-[#27272A] dark:bg-[#0B0B0D]">
+            <label className="flex min-h-[48px] items-center justify-between gap-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-inset)] px-4 py-3 cursor-pointer">
               <div>
-                <span className="block text-sm font-semibold text-[#09090B] dark:text-white">
-                  Strict cross-contact sensitivity (shared oil / wok / utensils)
+                <span className="block text-sm font-semibold text-[var(--text-primary)]">
+                  Strict cross-contact sensitivity (shared oil, wok, or utensils)
                 </span>
-                <span className="block text-xs text-[#52525B] dark:text-[#A1A1AA]">
+                <span className="block text-xs text-[var(--text-secondary)]">
                   Flags shared cooking surfaces in dish guidance and waiter translations.
                 </span>
               </div>
@@ -458,75 +458,74 @@ export function ProfilePage() {
                 type="checkbox"
                 checked={strictCrossContact}
                 onChange={(e) => setStrictCrossContact(e.target.checked)}
-                className="h-5 w-5 accent-[#09090B] dark:accent-white"
+                className="h-5 w-5 accent-[var(--accent)] shrink-0"
               />
             </label>
           </div>
         </div>
 
         {/* Right Live Passport Preview + Save CTA */}
-        <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-24">
+        <div className="lg:col-span-5 lg:sticky lg:top-24">
           <div
-            aria-label="Live Allergy Passport preview"
-            className="rounded-2xl border border-[#E4E4E7] bg-white p-6 dark:border-[#27272A] dark:bg-[#141418] space-y-5"
+            aria-label="Live allergy passport preview"
+            className="surface-floating rounded-2xl p-6 sm:p-7 space-y-5"
           >
-            <div className="flex items-center justify-between border-b border-[#E4E4E7] pb-4 dark:border-[#27272A]">
-              <div>
-                <p className="text-xs font-mono text-[#71717A] dark:text-[#A1A1AA]">
-                  ALLERGY PASSPORT
+            <div className="flex items-start justify-between border-b border-[var(--border-hairline)] pb-4">
+              <div className="space-y-0.5">
+                <p className="text-xs font-medium text-[var(--text-muted)]">
+                  Allergy passport
                 </p>
-                <h2 className="text-lg font-bold text-[#09090B] dark:text-white">
-                  {dinerName.trim() || 'Traveler Profile'}
+                <h2 className="font-display text-xl font-semibold text-[var(--text-primary)]">
+                  {dinerName.trim() || 'Traveler profile'}
                 </h2>
               </div>
               <ShieldCheck
-                className="w-6 h-6 text-[#09090B] dark:text-white"
+                className="w-5 h-5 text-[var(--accent)] shrink-0"
+                strokeWidth={1.75}
                 aria-hidden="true"
               />
             </div>
 
-            <div className="space-y-3 text-sm">
-              <div>
-                <p className="text-xs font-medium text-[#71717A] dark:text-[#A1A1AA]">
-                  Avoided Allergens
-                </p>
-                <p className="mt-0.5 font-semibold text-[#09090B] dark:text-white">
+            <dl className="divide-y divide-[var(--border-hairline)] text-sm">
+              <div className="py-3 first:pt-0 space-y-1">
+                <dt className="text-xs text-[var(--text-muted)]">
+                  Avoided allergens
+                </dt>
+                <dd className="font-semibold text-[var(--text-primary)]">
                   {allergyText.trim() || 'Not specified yet'}
-                </p>
+                </dd>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 pt-1">
-                <div className="rounded-xl bg-[#F7F7F8] p-3 dark:bg-[#0B0B0D]">
-                  <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
-                    Severity
-                  </p>
-                  <p className="mt-0.5 text-xs font-semibold text-[#09090B] dark:text-white">
+              <div className="py-3 grid grid-cols-2 gap-4">
+                <div className="space-y-0.5">
+                  <dt className="text-xs text-[var(--text-muted)]">Severity</dt>
+                  <dd className="text-sm font-semibold text-[var(--text-primary)]">
                     {selectedSeverityObj.label}
-                  </p>
+                  </dd>
                 </div>
-                <div className="rounded-xl bg-[#F7F7F8] p-3 dark:bg-[#0B0B0D]">
-                  <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
-                    Cross-Contact
-                  </p>
-                  <p className="mt-0.5 text-xs font-semibold text-[#09090B] dark:text-white">
+                <div className="space-y-0.5">
+                  <dt className="text-xs text-[var(--text-muted)]">
+                    Cross-contact
+                  </dt>
+                  <dd className="text-sm font-semibold text-[var(--text-primary)]">
                     {strictCrossContact ? 'Strict avoidance' : 'Standard'}
-                  </p>
+                  </dd>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between text-xs text-[#52525B] dark:text-[#A1A1AA] pt-1">
-                <span>EpiPen carried</span>
-                <span className="font-mono font-semibold text-[#09090B] dark:text-white">
+              <div className="py-3 last:pb-0 flex items-center justify-between text-xs">
+                <dt className="text-[var(--text-secondary)]">EpiPen carried</dt>
+                <dd className="font-semibold tabular-nums text-[var(--text-primary)]">
                   {carriesEpiPen ? 'Yes' : 'No'}
-                </span>
+                </dd>
               </div>
-            </div>
+            </dl>
 
             <button
               type="submit"
-              className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#09090B] px-5 py-3 text-sm font-semibold text-white hover:bg-[#27272A] transition-colors dark:bg-white dark:text-[#09090B] dark:hover:bg-[#E4E4E7] cursor-pointer"
+              className="btn-press w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] cursor-pointer"
             >
-              <span>Save Profile & Scan Menu</span>
+              <span>Save profile and scan menu</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>

@@ -11,10 +11,10 @@ import { WaiterCardPage } from './pages/WaiterCardPage';
 
 const ROUTE_TITLES: Record<string, string> = {
   '/': 'AllergyMenu — Home',
-  '/profile': 'AllergyMenu — Personal Allergy Passport',
-  '/scan': 'AllergyMenu — Scan a Menu',
-  '/results': 'AllergyMenu — Menu Safety Results',
-  '/waiter-card': 'AllergyMenu — Table-Ready Waiter Card',
+  '/profile': 'AllergyMenu — Personal allergy passport',
+  '/scan': 'AllergyMenu — Scan a menu',
+  '/results': 'AllergyMenu — Menu safety results',
+  '/waiter-card': 'AllergyMenu — Table-ready waiter card',
 };
 
 function RouteAnnouncer() {
@@ -38,7 +38,7 @@ export default function App() {
     <AllergyProvider>
       <BrowserRouter>
         <RouteAnnouncer />
-        <div className="min-h-screen flex flex-col bg-[#F7F7F8] text-[#09090B] dark:bg-[#0B0B0D] dark:text-[#F4F4F5]">
+        <div className="min-h-screen flex flex-col bg-[var(--bg-page)] text-[var(--text-primary)]">
           <Navbar />
           <div className="flex-1">
             <Routes>

@@ -10,10 +10,10 @@ export function VerdictBadge({
   size?: 'sm' | 'md';
 }) {
   const styles: Record<SafetyStatus, string> = {
-    Safe: 'bg-[#DCFCE7] text-[#166534] border-[#BBF7D0] dark:bg-[#14532D]/45 dark:text-[#86EFAC] dark:border-[#166534]/60',
-    Ask: 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A] dark:bg-[#78350F]/45 dark:text-[#FCD34D] dark:border-[#92400E]/60',
+    Safe: 'bg-[#E5F6EC] text-[#146538] border-[#BBE7CD] dark:bg-[#123322] dark:text-[#7CD9A3] dark:border-[#1E5236]',
+    Ask: 'bg-[#FEF3DB] text-[#87490A] border-[#F7DA9C] dark:bg-[#32220C] dark:text-[#ECC068] dark:border-[#5D3F14]',
     Avoid:
-      'bg-[#FEE2E2] text-[#991B1B] border-[#FECACA] dark:bg-[#7F1D1D]/45 dark:text-[#FCA5A5] dark:border-[#991B1B]/60',
+      'bg-[#FDE9E9] text-[#961F24] border-[#F8C1C3] dark:bg-[#381417] dark:text-[#EB9496] dark:border-[#632428]',
   };
 
   const Icon =
@@ -21,14 +21,14 @@ export function VerdictBadge({
 
   const sizeClass =
     size === 'md'
-      ? 'px-3 py-1 text-xs font-semibold gap-1.5'
-      : 'px-2.5 py-0.5 text-xs font-semibold gap-1';
+      ? 'pl-2.5 pr-3 py-1 text-xs font-semibold gap-1.5'
+      : 'pl-2 pr-2.5 py-0.5 text-xs font-semibold gap-1';
 
   return (
     <span
       className={`inline-flex items-center rounded-md border whitespace-nowrap shrink-0 ${sizeClass} ${styles[verdict]}`}
     >
-      <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+      <Icon className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
       <span>{verdict}</span>
     </span>
   );
@@ -46,20 +46,21 @@ export function SafetyDisclaimerBanner({
       <div
         role="note"
         aria-label="Food safety reminder"
-        className="flex items-start gap-2.5 rounded-xl border border-[#E4E4E7] bg-white px-4 py-3 text-sm text-[#3F3F46] dark:border-[#27272A] dark:bg-[#141418] dark:text-[#D4D4D8]"
+        className="flex items-start gap-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] px-4 py-3 text-sm text-[var(--text-secondary)]"
       >
         <AlertTriangle
-          className="w-4 h-4 mt-0.5 shrink-0 text-[#92400E] dark:text-[#FCD34D]"
+          className="w-4 h-4 mt-0.5 shrink-0 text-[#87490A] dark:text-[#ECC068]"
+          strokeWidth={1.75}
           aria-hidden="true"
         />
-        <p className="leading-snug font-medium">{SAFETY_DISCLAIMER}</p>
+        <p className="leading-snug font-medium text-[var(--text-primary)]">{SAFETY_DISCLAIMER}</p>
       </div>
 
       {isSample && (
         <div
           role="note"
           aria-label="Sample data notice"
-          className="flex items-center justify-between gap-2 rounded-xl border border-[#FDE68A] bg-[#FEF3C7]/60 px-4 py-2 text-xs font-medium text-[#92400E] dark:border-[#92400E]/60 dark:bg-[#78350F]/30 dark:text-[#FCD34D]"
+          className="flex items-center justify-between gap-2 rounded-xl border border-[#F7DA9C] bg-[#FEF3DB]/70 px-4 py-2 text-xs font-medium text-[#87490A] dark:border-[#5D3F14] dark:bg-[#32220C]/80 dark:text-[#ECC068]"
         >
           <span>{SAMPLE_DATA_NOTICE}</span>
         </div>

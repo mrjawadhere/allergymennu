@@ -66,6 +66,7 @@ export function DishDetailDrawer({
 
   const { dish, verdict, reason, matchedIngredients } = evaluation;
   const confidencePct = Math.round(dish.confidence * 100);
+  const isUrdu = detectedLanguage.toLowerCase() === 'urdu';
   const speechSupported =
     typeof window !== 'undefined' && 'speechSynthesis' in window;
 
@@ -129,7 +130,7 @@ export function DishDetailDrawer({
       if (!response.ok) {
         setAdvisorNotice(
           data.message ||
-            'AI Dish Advisor could not respond right now. Use the native kitchen question above.'
+            'AI dish advisor could not respond right now. Use the native kitchen question above.'
         );
         return;
       }
@@ -148,7 +149,7 @@ export function DishDetailDrawer({
       setMessages((prev) => [...prev, assistantMsg]);
     } catch {
       setAdvisorNotice(
-        'Offline or unable to reach the Dish Advisor. Show the native kitchen question above to your server.'
+        'Offline or unable to reach the dish advisor. Show the native kitchen question above to your server.'
       );
     } finally {
       setIsSending(false);
@@ -165,36 +166,36 @@ export function DishDetailDrawer({
       role="dialog"
       aria-modal="true"
       aria-labelledby="drawer-dish-title"
-      className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex justify-end bg-[#0C0F15]/45 backdrop-blur-[2px]"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative flex h-full w-full max-w-xl flex-col bg-[#F7F7F8] shadow-2xl dark:bg-[#0B0B0D] border-l border-[#E4E4E7] dark:border-[#27272A]">
+      <aside
+        className="animate-drawer-in relative flex h-full w-full max-w-xl flex-col bg-[var(--bg-page)] border-l border-[var(--border-hairline)] shadow-[-12px_0_28px_rgba(14,20,32,0.14)]"
+      >
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-[#E4E4E7] bg-white px-5 py-4 dark:border-[#27272A] dark:bg-[#141418]">
+        <div className="flex items-start justify-between gap-4 border-b border-[var(--border-hairline)] bg-[var(--bg-card)] px-5 py-4">
           <div className="min-w-0 space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-baseline gap-2.5">
               <VerdictBadge verdict={verdict} size="md" />
               {dish.price && (
-                <span className="text-xs font-mono tabular-nums text-[#52525B] dark:text-[#A1A1AA]">
+                <span className="text-xs font-mono tabular-nums text-[var(--text-muted)]">
                   {dish.price}
                 </span>
               )}
             </div>
             <h2
               id="drawer-dish-title"
-              className="text-xl font-bold tracking-tight text-[#09090B] dark:text-white"
+              className="font-display text-xl font-semibold tracking-tight text-[var(--text-primary)] pt-0.5"
             >
               {dish.english_name}
             </h2>
             <p
-              dir={detectedLanguage.toLowerCase() === 'urdu' ? 'rtl' : undefined}
+              dir={isUrdu ? 'rtl' : undefined}
               className={`${
-                detectedLanguage.toLowerCase() === 'urdu'
-                  ? 'font-urdu text-lg'
-                  : 'font-thai text-base'
-              } text-[#52525B] dark:text-[#A1A1AA]`}
+                isUrdu ? 'font-urdu text-lg text-right' : 'font-thai text-base'
+              } text-[var(--text-secondary)]`}
             >
               {dish.original_name}
             </p>
@@ -203,32 +204,32 @@ export function DishDetailDrawer({
             type="button"
             onClick={onClose}
             aria-label={`Close ${dish.english_name} details`}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#E4E4E7] bg-white text-[#09090B] hover:bg-[#F4F4F5] dark:border-[#27272A] dark:bg-[#1F1F24] dark:text-white dark:hover:bg-[#27272A]"
+            className="btn-press inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-inset)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
           >
-            <X className="w-5 h-5" aria-hidden="true" />
+            <X className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto px-5 py-5 space-y-5">
+        <div className="flex-1 overflow-y-auto px-5 py-5 space-y-4">
           {/* Reason + Confidence / Readability */}
-          <div className="rounded-xl border border-[#E4E4E7] bg-white p-4 dark:border-[#27272A] dark:bg-[#141418] space-y-3">
-            <p className="text-sm font-medium text-[#09090B] dark:text-white">
+          <div className="surface-card rounded-xl p-4 space-y-3">
+            <p className="text-sm font-medium text-[var(--text-primary)]">
               {reason}
             </p>
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs text-[#52525B] dark:text-[#A1A1AA]">
-                <span>OCR Confidence</span>
-                <span className="font-mono tabular-nums font-medium text-[#09090B] dark:text-white">
+              <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+                <span>OCR confidence</span>
+                <span className="font-mono tabular-nums font-medium text-[var(--text-primary)]">
                   {confidencePct}% · {dish.readable ? 'Readable text' : 'Partly unreadable'}
                 </span>
               </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-[#E4E4E7] dark:bg-[#27272A]">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-raised)]">
                 <div
-                  className={`h-full rounded-full transition-all ${
+                  className={`h-full rounded-full ${
                     confidencePct >= 75
-                      ? 'bg-[#09090B] dark:bg-white'
-                      : 'bg-[#92400E] dark:bg-[#FCD34D]'
+                      ? 'bg-[var(--accent)]'
+                      : 'bg-[#87490A] dark:bg-[#ECC068]'
                   }`}
                   style={{ width: `${Math.max(8, Math.min(100, confidencePct))}%` }}
                 />
@@ -236,32 +237,30 @@ export function DishDetailDrawer({
             </div>
           </div>
 
-          {/* Two Strictly Separated Evidence Panels */}
-          <div className="grid grid-cols-1 gap-4">
-            <section
-              aria-label="Seen on the menu"
-              className="rounded-xl border border-[#E4E4E7] bg-white p-4 dark:border-[#27272A] dark:bg-[#141418]"
-            >
-              <div className="flex items-center gap-2 mb-2.5">
+          {/* Two Strictly Separated Evidence Sections inside one clean container */}
+          <div className="surface-card rounded-xl divide-y divide-[var(--border-hairline)]">
+            <section aria-label="Seen on the menu" className="p-4 space-y-2.5">
+              <div className="flex items-center gap-2">
                 <CheckCircle2
-                  className="w-4 h-4 text-[#09090B] dark:text-white shrink-0"
+                  className="w-4 h-4 text-[var(--text-primary)] shrink-0"
+                  strokeWidth={1.75}
                   aria-hidden="true"
                 />
-                <h3 className="text-sm font-semibold text-[#09090B] dark:text-white">
+                <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                   Seen on the menu
                 </h3>
               </div>
               {dish.listed_ingredients.length > 0 ? (
-                <ul className="flex flex-wrap gap-2">
+                <ul className="flex flex-wrap gap-1.5">
                   {dish.listed_ingredients.map((item, idx) => {
                     const isMatched = matchedIngredients.includes(item);
                     return (
                       <li
                         key={`${item}-${idx}`}
-                        className={`rounded-lg px-2.5 py-1 text-xs font-medium border ${
+                        className={`rounded-md px-2.5 py-1 text-xs font-medium border ${
                           isMatched
-                            ? 'bg-[#FEE2E2] text-[#991B1B] border-[#FECACA] dark:bg-[#7F1D1D]/50 dark:text-[#FCA5A5] dark:border-[#991B1B]'
-                            : 'bg-[#F7F7F8] text-[#3F3F46] border-[#E4E4E7] dark:bg-[#1F1F24] dark:text-[#D4D4D8] dark:border-[#27272A]'
+                            ? 'bg-[#FDE9E9] text-[#961F24] border-[#F8C1C3] dark:bg-[#381417] dark:text-[#EB9496] dark:border-[#632428]'
+                            : 'bg-[var(--bg-inset)] text-[var(--text-secondary)] border-[var(--border-hairline)]'
                         }`}
                       >
                         {item}
@@ -270,7 +269,7 @@ export function DishDetailDrawer({
                   })}
                 </ul>
               ) : (
-                <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
+                <p className="text-xs text-[var(--text-muted)]">
                   No specific ingredients were printed on the menu line.
                 </p>
               )}
@@ -278,34 +277,38 @@ export function DishDetailDrawer({
 
             <section
               aria-label="Possible, not shown on the menu"
-              className="rounded-xl border border-[#E4E4E7] bg-white p-4 dark:border-[#27272A] dark:bg-[#141418]"
+              className="p-4 space-y-2.5"
             >
-              <div className="flex items-center gap-2 mb-2.5">
+              <div className="flex items-center gap-2">
                 <AlertCircle
-                  className="w-4 h-4 text-[#92400E] dark:text-[#FCD34D] shrink-0"
+                  className="w-4 h-4 text-[#87490A] dark:text-[#ECC068] shrink-0"
+                  strokeWidth={1.75}
                   aria-hidden="true"
                 />
-                <h3 className="text-sm font-semibold text-[#09090B] dark:text-white">
+                <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                   Possible, not shown on the menu
                 </h3>
               </div>
-              <ul className="space-y-1.5 text-xs text-[#3F3F46] dark:text-[#D4D4D8]">
+              <ul className="space-y-1.5 text-xs text-[var(--text-secondary)]">
                 {dish.unlisted_components.length > 0 ? (
                   dish.unlisted_components.map((item, idx) => (
                     <li key={`${item}-${idx}`} className="flex items-start gap-2">
-                      <span aria-hidden="true" className="text-[#92400E] dark:text-[#FCD34D]">
+                      <span
+                        aria-hidden="true"
+                        className="text-[#87490A] dark:text-[#ECC068]"
+                      >
                         ·
                       </span>
                       <span>{item}</span>
                     </li>
                   ))
                 ) : (
-                  <li className="text-[#52525B] dark:text-[#A1A1AA]">
+                  <li>
                     No hidden sauce or paste listed, though shared wok/fryer/utensil cross-contact is still possible.
                   </li>
                 )}
                 {profile.strictCrossContact && (
-                  <li className="flex items-start gap-2 pt-1 text-[#52525B] dark:text-[#A1A1AA]">
+                  <li className="flex items-start gap-2 pt-1 text-[var(--text-muted)]">
                     <span aria-hidden="true">·</span>
                     <span>
                       Shared wok, frying oil, mortar, or cutting board cross-contact must be checked.
@@ -319,65 +322,66 @@ export function DishDetailDrawer({
           {/* One Specific Kitchen Question */}
           <section
             aria-label="Kitchen confirmation question"
-            className="rounded-xl border border-[#E4E4E7] bg-white p-4 dark:border-[#27272A] dark:bg-[#141418] space-y-3"
+            className="surface-card rounded-xl p-4 space-y-3"
           >
             <div className="flex items-center justify-between gap-3">
-              <h3 className="text-sm font-semibold text-[#09090B] dark:text-white">
+              <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                 Show this question to your server
               </h3>
               {speechSupported && (
                 <button
                   type="button"
                   onClick={() => handleSpeak(dish.kitchen_question_native)}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#E4E4E7] bg-[#F7F7F8] px-3 py-1.5 text-xs font-semibold text-[#09090B] hover:bg-[#E4E4E7]/60 dark:border-[#27272A] dark:bg-[#1F1F24] dark:text-white"
+                  className="btn-press inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-inset)] pl-3 pr-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)] cursor-pointer"
                 >
                   <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{speaking ? 'Speaking…' : 'Read Aloud'}</span>
+                  <span>{speaking ? 'Speaking…' : 'Read aloud'}</span>
                 </button>
               )}
             </div>
             <p
-              dir={detectedLanguage.toLowerCase() === 'urdu' ? 'rtl' : undefined}
+              dir={isUrdu ? 'rtl' : undefined}
               className={`${
-                detectedLanguage.toLowerCase() === 'urdu'
-                  ? 'font-urdu text-xl leading-loose'
+                isUrdu
+                  ? 'font-urdu text-xl text-right'
                   : 'font-thai text-lg leading-relaxed'
-              } font-medium text-[#09090B] dark:text-white`}
+              } font-medium text-[var(--text-primary)]`}
             >
               {dish.kitchen_question_native}
             </p>
-            <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] border-t border-[#E4E4E7] pt-2.5 dark:border-[#27272A]">
+            <p className="text-xs text-[var(--text-secondary)] border-t border-[var(--border-hairline)] pt-2.5">
               English meaning: {dish.kitchen_question_english}
             </p>
           </section>
 
           {/* AI Dish Advisor */}
           <section
-            aria-label="AI Dish Advisor"
-            className="rounded-xl border border-[#E4E4E7] bg-white p-4 dark:border-[#27272A] dark:bg-[#141418] space-y-3"
+            aria-label="AI dish advisor"
+            className="surface-card rounded-xl p-4 space-y-3"
           >
             <div className="flex items-center gap-2">
               <MessageSquare
-                className="w-4 h-4 text-[#09090B] dark:text-white shrink-0"
+                className="w-4 h-4 text-[var(--accent)] shrink-0"
+                strokeWidth={1.75}
                 aria-hidden="true"
               />
-              <h3 className="text-sm font-semibold text-[#09090B] dark:text-white">
-                AI Dish Advisor
+              <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+                AI dish advisor
               </h3>
             </div>
-            <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
+            <p className="text-xs text-[var(--text-secondary)]">
               Ask how this dish is prepared or get a custom phrase for the kitchen. Never overrides the deterministic {verdict} verdict.
             </p>
 
             {/* Quick Prompt Buttons */}
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5">
               {quickPrompts.map((promptText) => (
                 <button
                   key={promptText}
                   type="button"
                   disabled={isSending}
                   onClick={() => sendQuestion(promptText)}
-                  className="min-h-[40px] rounded-lg border border-[#E4E4E7] bg-[#F7F7F8] px-3 py-1.5 text-left text-xs font-medium text-[#09090B] hover:bg-[#E4E4E7]/70 disabled:opacity-50 dark:border-[#27272A] dark:bg-[#1F1F24] dark:text-[#F4F4F5] dark:hover:bg-[#27272A]"
+                  className="btn-press min-h-[38px] rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-inset)] px-3 py-1.5 text-left text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)] disabled:opacity-50 cursor-pointer"
                 >
                   {promptText}
                 </button>
@@ -386,38 +390,53 @@ export function DishDetailDrawer({
 
             {/* Conversation Thread */}
             {messages.length > 0 && (
-              <div className="space-y-2.5 pt-2 border-t border-[#E4E4E7] dark:border-[#27272A]">
-                {messages.map((msg) => (
-                  <div
-                    key={msg.id}
-                    className={`rounded-xl p-3 text-sm ${
-                      msg.role === 'user'
-                        ? 'ml-6 bg-[#09090B] text-white dark:bg-white dark:text-[#09090B]'
-                        : 'mr-4 border border-[#E4E4E7] bg-[#F7F7F8] text-[#09090B] dark:border-[#27272A] dark:bg-[#1F1F24] dark:text-[#F4F4F5]'
-                    }`}
-                  >
-                    <p className="leading-relaxed">{msg.content}</p>
-                    {msg.kitchenPhraseNative && (
-                      <div className="mt-2.5 border-t border-[#E4E4E7] pt-2 dark:border-[#27272A]">
-                        <p className="font-thai text-sm font-semibold">
-                          {msg.kitchenPhraseNative}
-                        </p>
-                        {msg.kitchenPhraseEnglish && (
-                          <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] mt-0.5">
-                            {msg.kitchenPhraseEnglish}
+              <div className="space-y-2.5 pt-2 border-t border-[var(--border-hairline)]">
+                {messages.map((msg) => {
+                  const phraseIsUrdu =
+                    isUrdu ||
+                    Boolean(
+                      msg.kitchenPhraseNative &&
+                        /[\u0600-\u06FF]/.test(msg.kitchenPhraseNative)
+                    );
+                  return (
+                    <div
+                      key={msg.id}
+                      className={`rounded-xl p-3 text-sm ${
+                        msg.role === 'user'
+                          ? 'ml-6 bg-[var(--ink-btn)] text-[var(--ink-btn-fg)]'
+                          : 'mr-4 border border-[var(--border-hairline)] bg-[var(--bg-inset)] text-[var(--text-primary)]'
+                      }`}
+                    >
+                      <p className="leading-relaxed">{msg.content}</p>
+                      {msg.kitchenPhraseNative && (
+                        <div className="mt-2.5 border-t border-[var(--border-hairline)] pt-2">
+                          <p
+                            dir={phraseIsUrdu ? 'rtl' : undefined}
+                            className={`${
+                              phraseIsUrdu
+                                ? 'font-urdu text-base text-right'
+                                : 'font-thai text-sm'
+                            } font-semibold`}
+                          >
+                            {msg.kitchenPhraseNative}
                           </p>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                ))}
+                          {msg.kitchenPhraseEnglish && (
+                            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                              {msg.kitchenPhraseEnglish}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             )}
 
             {advisorNotice && (
               <p
                 role="status"
-                className="rounded-lg border border-[#FDE68A] bg-[#FEF3C7]/60 px-3 py-2 text-xs text-[#92400E] dark:border-[#92400E]/60 dark:bg-[#78350F]/30 dark:text-[#FCD34D]"
+                className="rounded-lg border border-[#F7DA9C] bg-[#FEF3DB]/60 dark:border-[#5D3F14] dark:bg-[#32220C]/70 px-3 py-2 text-xs text-[#87490A] dark:text-[#ECC068]"
               >
                 {advisorNotice}
               </p>
@@ -425,7 +444,7 @@ export function DishDetailDrawer({
 
             <form onSubmit={handleSubmit} className="flex items-center gap-2 pt-1">
               <label htmlFor="dish-advisor-input" className="sr-only">
-                Ask the AI Dish Advisor about {dish.english_name}
+                Ask the AI dish advisor about {dish.english_name}
               </label>
               <input
                 id="dish-advisor-input"
@@ -433,13 +452,13 @@ export function DishDetailDrawer({
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={`Ask about ${dish.english_name}...`}
-                className="min-h-[44px] flex-1 rounded-xl border border-[#E4E4E7] bg-[#F7F7F8] px-3.5 text-sm text-[#09090B] placeholder:text-[#71717A] dark:border-[#27272A] dark:bg-[#0B0B0D] dark:text-white dark:placeholder:text-[#71717A]"
+                className="min-h-[42px] flex-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-inset)] px-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
               />
               <button
                 type="submit"
                 disabled={isSending || !input.trim()}
-                aria-label="Send question to AI Dish Advisor"
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#09090B] text-white hover:bg-[#27272A] disabled:opacity-40 dark:bg-white dark:text-[#09090B] dark:hover:bg-[#E4E4E7]"
+                aria-label="Send question to AI dish advisor"
+                className="btn-press inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] disabled:opacity-40 cursor-pointer"
               >
                 <Send className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -448,7 +467,7 @@ export function DishDetailDrawer({
 
           <SafetyDisclaimerBanner />
         </div>
-      </div>
+      </aside>
     </div>
   );
 }

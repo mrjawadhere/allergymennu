@@ -125,8 +125,8 @@ export function ScanPage() {
       } catch (err) {
         const msg =
           err instanceof Error && err.name === 'NotAllowedError'
-            ? 'Camera permission was denied. Allow camera access in your browser settings, upload a photo, or try the Sample Thai Menu.'
-            : 'No rear camera detected or camera is busy. Upload a menu photo or try the Sample Thai Menu.';
+            ? 'Camera permission was denied. Allow camera access in your browser settings, upload a photo, or try a sample menu.'
+            : 'No rear camera detected or camera is busy. Upload a menu photo or try a sample menu.';
         setCameraError(msg);
         setCameraActive(false);
       }
@@ -215,7 +215,7 @@ export function ScanPage() {
       setScanError({
         code: 'OFFLINE',
         message:
-          'You appear to be offline. Reconnect to analyze a live photo, or use the offline-ready Sample Thai Menu.',
+          'You appear to be offline. Reconnect to analyze a live photo, or use an offline-ready sample menu.',
       });
       return;
     }
@@ -241,7 +241,7 @@ export function ScanPage() {
           code: data.errorCode || 'EXTRACTION_FAILED',
           message:
             data.message ||
-            'Could not read dishes from this photo. Try again or test with the Sample Thai Menu.',
+            'Could not read dishes from this photo. Try again or test with a sample menu.',
         });
         return;
       }
@@ -251,7 +251,7 @@ export function ScanPage() {
         setScanError({
           code: 'EMPTY_MENU',
           message:
-            'No dishes could be read from this image. Move closer in bright light or test with the Sample Thai Menu.',
+            'No dishes could be read from this image. Move closer in bright light or test with a sample menu.',
         });
         return;
       }
@@ -260,7 +260,7 @@ export function ScanPage() {
         setScanError({
           code: 'UNREADABLE_PHOTO',
           message:
-            'Menu text appeared unreadable due to blur or glare. Retake the photo or use the Sample Thai Menu.',
+            'Menu text appeared unreadable due to blur or glare. Retake the photo or use a sample menu.',
         });
         return;
       }
@@ -271,7 +271,7 @@ export function ScanPage() {
       setScanError({
         code: 'NETWORK_ERROR',
         message:
-          'Unable to reach the analysis service. Try again or explore the offline-ready Sample Thai Menu.',
+          'Unable to reach the analysis service. Try again or explore an offline-ready sample menu.',
       });
     } finally {
       stopStepProgress();
@@ -305,7 +305,6 @@ export function ScanPage() {
     }, 320);
   };
 
-  // Error & Recovery Screen
   if (scanError && !isAnalyzing) {
     return (
       <main className="mx-auto max-w-3xl px-4 sm:px-6 py-8 md:py-12 space-y-6">
@@ -314,24 +313,26 @@ export function ScanPage() {
         <section
           role="alert"
           aria-labelledby="scan-error-title"
-          className="rounded-2xl border border-[#FECACA] bg-white p-6 sm:p-8 dark:border-[#991B1B]/60 dark:bg-[#141418] space-y-5"
+          className="surface-card rounded-2xl border border-[#F8C1C3] dark:border-[#632428] p-6 sm:p-8 space-y-5"
         >
           <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FEE2E2] text-[#991B1B] dark:bg-[#7F1D1D]/50 dark:text-[#FCA5A5]">
-              <AlertTriangle className="w-5 h-5" aria-hidden="true" />
-            </div>
-            <div className="space-y-1">
+            <AlertTriangle
+              className="w-5 h-5 mt-0.5 shrink-0 text-[#961F24] dark:text-[#EB9496]"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+            <div className="space-y-1.5">
               <h1
                 id="scan-error-title"
-                className="text-xl font-bold text-[#09090B] dark:text-white"
+                className="font-display text-xl font-semibold text-[var(--text-primary)]"
               >
                 Menu scan needs another look
               </h1>
-              <p className="text-sm text-[#52525B] dark:text-[#A1A1AA]">
+              <p className="text-sm text-[var(--text-secondary)]">
                 {scanError.message}
               </p>
-              <p className="text-xs font-mono text-[#71717A] dark:text-[#A1A1AA] pt-1">
-                Code: {scanError.code} · Allergy Passport preserved (
+              <p className="text-xs font-mono text-[var(--text-muted)] pt-1">
+                Code: {scanError.code} · Allergy passport preserved (
                 {profile.allergyText || 'default'})
               </p>
             </div>
@@ -341,28 +342,28 @@ export function ScanPage() {
             <button
               type="button"
               onClick={() => setScanError(null)}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#09090B] px-5 py-3 text-sm font-semibold text-white hover:bg-[#27272A] dark:bg-white dark:text-[#09090B] dark:hover:bg-[#E4E4E7] cursor-pointer"
+              className="btn-press inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[var(--accent)] pl-4 pr-5 py-2.5 text-sm font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] cursor-pointer"
             >
               <RefreshCw className="w-4 h-4" aria-hidden="true" />
-              <span>Try Again</span>
+              <span>Scan another photo</span>
             </button>
 
             <button
               type="button"
               onClick={() => handleRunSampleMenu('th')}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#E4E4E7] bg-[#F7F7F8] px-5 py-3 text-sm font-semibold text-[#09090B] hover:bg-[#E4E4E7]/70 dark:border-[#27272A] dark:bg-[#1F1F24] dark:text-white dark:hover:bg-[#27272A] cursor-pointer"
+              className="btn-press inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-inset)] pl-3.5 pr-4 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)] cursor-pointer"
             >
               <FileText className="w-4 h-4" aria-hidden="true" />
-              <span>Use Sample Thai Menu</span>
+              <span>Use sample Thai menu</span>
             </button>
 
             <button
               type="button"
               onClick={() => handleRunSampleMenu('ur')}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#E4E4E7] bg-[#F7F7F8] px-5 py-3 text-sm font-semibold text-[#09090B] hover:bg-[#E4E4E7]/70 dark:border-[#27272A] dark:bg-[#1F1F24] dark:text-white dark:hover:bg-[#27272A] cursor-pointer"
+              className="btn-press inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-inset)] pl-3.5 pr-4 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)] cursor-pointer"
             >
               <FileText className="w-4 h-4" aria-hidden="true" />
-              <span>Use Sample Urdu Menu</span>
+              <span>Use sample Urdu menu</span>
             </button>
           </div>
         </section>
@@ -376,12 +377,14 @@ export function ScanPage() {
 
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div className="space-y-1.5">
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-[#09090B] dark:text-white">
-            Scan a Foreign Menu
+          <h1
+            className="font-display text-2xl md:text-3xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]"
+            style={{ textWrap: 'balance' }}
+          >
+            Scan a foreign menu
           </h1>
-          <p className="text-sm text-[#52525B] dark:text-[#A1A1AA]">
-            Use your live camera, upload a menu photo, or test the full flow
-            instantly with our Sample Thai or Urdu Menu.
+          <p className="text-sm sm:text-base text-[var(--text-secondary)]">
+            Use your live camera, upload a menu photo, or test immediately with our sample Thai or Urdu menu.
           </p>
         </div>
 
@@ -390,20 +393,20 @@ export function ScanPage() {
             type="button"
             onClick={() => handleRunSampleMenu('th')}
             disabled={isAnalyzing}
-            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#09090B] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#27272A] disabled:opacity-50 whitespace-nowrap shrink-0 dark:bg-white dark:text-[#09090B] dark:hover:bg-[#E4E4E7] cursor-pointer"
+            className="btn-press inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg bg-[var(--ink-btn)] pl-3.5 pr-4 py-2 text-xs font-semibold text-[var(--ink-btn-fg)] hover:bg-[var(--ink-btn-hover)] disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <FileText className="w-4 h-4" aria-hidden="true" />
-            <span>Try Sample Thai Menu</span>
+            <span>Try sample Thai menu</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleRunSampleMenu('ur')}
             disabled={isAnalyzing}
-            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#E4E4E7] bg-white px-4 py-2.5 text-sm font-semibold text-[#09090B] hover:bg-[#F4F4F5] disabled:opacity-50 whitespace-nowrap shrink-0 dark:border-[#27272A] dark:bg-[#141418] dark:text-white dark:hover:bg-[#1F1F24] cursor-pointer"
+            className="btn-press inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] pl-3.5 pr-4 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-raised)] disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <FileText className="w-4 h-4" aria-hidden="true" />
-            <span>Try Sample Urdu Menu</span>
+            <span>Try sample Urdu menu</span>
           </button>
         </div>
       </div>
@@ -412,35 +415,35 @@ export function ScanPage() {
       <div
         role="tablist"
         aria-label="Menu capture method"
-        className="inline-flex rounded-xl border border-[#E4E4E7] bg-white p-1 dark:border-[#27272A] dark:bg-[#141418]"
+        className="inline-flex rounded-xl bg-[var(--bg-raised)] p-1"
       >
         <button
           type="button"
           role="tab"
           aria-selected={mode === 'upload'}
           onClick={() => setMode('upload')}
-          className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
+          className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg pl-3.5 pr-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
             mode === 'upload'
-              ? 'bg-[#09090B] text-white dark:bg-white dark:text-[#09090B]'
-              : 'text-[#52525B] hover:text-[#09090B] dark:text-[#A1A1AA] dark:hover:text-white'
+              ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-[0_1px_2px_rgba(14,20,32,0.08)]'
+              : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
           }`}
         >
           <Upload className="w-4 h-4" aria-hidden="true" />
-          <span>Photo Upload</span>
+          <span>Photo upload</span>
         </button>
         <button
           type="button"
           role="tab"
           aria-selected={mode === 'camera'}
           onClick={() => setMode('camera')}
-          className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
+          className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg pl-3.5 pr-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
             mode === 'camera'
-              ? 'bg-[#09090B] text-white dark:bg-white dark:text-[#09090B]'
-              : 'text-[#52525B] hover:text-[#09090B] dark:text-[#A1A1AA] dark:hover:text-white'
+              ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-[0_1px_2px_rgba(14,20,32,0.08)]'
+              : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
           }`}
         >
           <Camera className="w-4 h-4" aria-hidden="true" />
-          <span>Live Camera</span>
+          <span>Live camera</span>
         </button>
       </div>
 
@@ -449,9 +452,9 @@ export function ScanPage() {
         <section
           aria-live="polite"
           aria-label="Analyzing menu"
-          className="grid grid-cols-1 md:grid-cols-12 gap-6 rounded-2xl border border-[#E4E4E7] bg-white p-6 dark:border-[#27272A] dark:bg-[#141418]"
+          className="surface-card rounded-2xl grid grid-cols-1 md:grid-cols-12 gap-6 p-6"
         >
-          <div className="md:col-span-5 relative overflow-hidden rounded-xl border border-[#E4E4E7] bg-[#09090B] aspect-3/4 max-h-80 mx-auto w-full dark:border-[#27272A]">
+          <div className="md:col-span-5 relative overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[#0C0F15] aspect-3/4 max-h-80 mx-auto w-full">
             {previewDataUrl && (
               <img
                 src={previewDataUrl}
@@ -461,17 +464,17 @@ export function ScanPage() {
             )}
             <div
               aria-hidden="true"
-              className="animate-scan-beam absolute inset-x-0 top-0 h-1 bg-white shadow-[0_0_20px_rgba(255,255,255,0.9)]"
+              className="animate-scan-beam absolute inset-x-0 top-0 h-0.5 bg-[var(--accent)]"
             />
           </div>
 
           <div className="md:col-span-7 flex flex-col justify-center space-y-5">
             <div className="space-y-1">
-              <h2 className="text-xl font-bold text-[#09090B] dark:text-white">
+              <h2 className="font-display text-xl font-semibold text-[var(--text-primary)]">
                 Analyzing menu ingredients…
               </h2>
-              <p className="text-sm text-[#52525B] dark:text-[#A1A1AA]">
-                Checking every visible dish against your Allergy Passport (
+              <p className="text-sm text-[var(--text-secondary)]">
+                Checking every visible dish against your allergy passport (
                 {profile.allergyText}).
               </p>
             </div>
@@ -485,17 +488,17 @@ export function ScanPage() {
                     key={label}
                     className={`flex items-center gap-3 text-sm font-medium ${
                       done || current
-                        ? 'text-[#09090B] dark:text-white'
-                        : 'text-[#A1A1AA] dark:text-[#52525B]'
+                        ? 'text-[var(--text-primary)]'
+                        : 'text-[var(--text-muted)]'
                     }`}
                   >
                     <span
-                      className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-mono ${
+                      className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-mono tabular-nums ${
                         done
-                          ? 'bg-[#DCFCE7] text-[#166534] dark:bg-[#14532D] dark:text-[#86EFAC]'
+                          ? 'bg-[#E5F6EC] text-[#146538] dark:bg-[#123322] dark:text-[#7CD9A3]'
                           : current
-                          ? 'bg-[#09090B] text-white dark:bg-white dark:text-[#09090B]'
-                          : 'border border-[#E4E4E7] dark:border-[#27272A]'
+                          ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
+                          : 'border border-[var(--border-hairline)]'
                       }`}
                     >
                       {done ? <Check className="w-3.5 h-3.5" /> : idx + 1}
@@ -509,40 +512,40 @@ export function ScanPage() {
         </section>
       ) : mode === 'camera' ? (
         /* Live Camera Mode */
-        <section className="rounded-2xl border border-[#E4E4E7] bg-white p-5 sm:p-6 dark:border-[#27272A] dark:bg-[#141418] space-y-4">
+        <section className="surface-card rounded-2xl p-5 sm:p-6 space-y-4">
           {cameraError ? (
-            <div className="rounded-xl border border-[#FDE68A] bg-[#FEF3C7]/50 p-6 text-center space-y-4 dark:border-[#92400E]/60 dark:bg-[#78350F]/20">
-              <p className="text-sm font-medium text-[#92400E] dark:text-[#FCD34D]">
+            <div className="rounded-xl border border-[#F7DA9C] bg-[#FEF3DB]/60 dark:border-[#5D3F14] dark:bg-[#32220C]/70 p-6 text-center space-y-4">
+              <p className="text-sm font-medium text-[#87490A] dark:text-[#ECC068]">
                 {cameraError}
               </p>
               <div className="flex flex-wrap justify-center gap-3">
                 <button
                   type="button"
                   onClick={() => setMode('upload')}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#09090B] px-4 py-2 text-sm font-semibold text-white dark:bg-white dark:text-[#09090B]"
+                  className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--accent)] pl-3.5 pr-4 py-2 text-sm font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] cursor-pointer"
                 >
                   <Upload className="w-4 h-4" aria-hidden="true" />
-                  <span>Switch to Photo Upload</span>
+                  <span>Switch to photo upload</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleRunSampleMenu('th')}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#E4E4E7] bg-white px-4 py-2 text-sm font-semibold text-[#09090B] dark:border-[#27272A] dark:bg-[#1F1F24] dark:text-white"
+                  className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] cursor-pointer"
                 >
-                  <span>Try Sample Thai Menu</span>
+                  <span>Try sample Thai menu</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleRunSampleMenu('ur')}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#E4E4E7] bg-white px-4 py-2 text-sm font-semibold text-[#09090B] dark:border-[#27272A] dark:bg-[#1F1F24] dark:text-white"
+                  className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] cursor-pointer"
                 >
-                  <span>Try Sample Urdu Menu</span>
+                  <span>Try sample Urdu menu</span>
                 </button>
               </div>
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="relative overflow-hidden rounded-2xl bg-[#09090B] aspect-4/3 max-h-[480px] w-full">
+              <div className="relative overflow-hidden rounded-xl bg-[#0C0F15] aspect-4/3 max-h-[480px] w-full">
                 <video
                   ref={videoRef}
                   playsInline
@@ -550,15 +553,14 @@ export function ScanPage() {
                   autoPlay
                   className="h-full w-full object-cover"
                 />
-                {/* Corner framing guides */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-6 border border-white/25 rounded-xl"
+                  className="pointer-events-none absolute inset-6 border border-white/25 rounded-lg"
                 >
-                  <span className="absolute -top-px -left-px h-6 w-6 border-t-2 border-l-2 border-white rounded-tl-lg" />
-                  <span className="absolute -top-px -right-px h-6 w-6 border-t-2 border-r-2 border-white rounded-tr-lg" />
-                  <span className="absolute -bottom-px -left-px h-6 w-6 border-b-2 border-l-2 border-white rounded-bl-lg" />
-                  <span className="absolute -bottom-px -right-px h-6 w-6 border-b-2 border-r-2 border-white rounded-br-lg" />
+                  <span className="absolute -top-px -left-px h-6 w-6 border-t-2 border-l-2 border-white rounded-tl-md" />
+                  <span className="absolute -top-px -right-px h-6 w-6 border-t-2 border-r-2 border-white rounded-tr-md" />
+                  <span className="absolute -bottom-px -left-px h-6 w-6 border-b-2 border-l-2 border-white rounded-bl-md" />
+                  <span className="absolute -bottom-px -right-px h-6 w-6 border-b-2 border-r-2 border-white rounded-br-md" />
                 </div>
               </div>
 
@@ -571,24 +573,24 @@ export function ScanPage() {
                         prev === 'environment' ? 'user' : 'environment'
                       )
                     }
-                    className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-[#E4E4E7] bg-[#F7F7F8] px-4 text-xs font-semibold text-[#09090B] dark:border-[#27272A] dark:bg-[#1F1F24] dark:text-white"
+                    className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-inset)] pl-3.5 pr-4 text-xs font-semibold text-[var(--text-primary)] cursor-pointer"
                   >
                     <FlipHorizontal className="w-4 h-4" aria-hidden="true" />
-                    <span>Flip Camera</span>
+                    <span>Flip camera</span>
                   </button>
 
                   {torchSupported && (
                     <button
                       type="button"
                       onClick={toggleTorch}
-                      className={`inline-flex min-h-[48px] items-center gap-2 rounded-xl border px-4 text-xs font-semibold ${
+                      className={`btn-press inline-flex min-h-[44px] items-center gap-2 rounded-lg border pl-3.5 pr-4 text-xs font-semibold cursor-pointer ${
                         torchOn
-                          ? 'border-[#09090B] bg-[#09090B] text-white dark:border-white dark:bg-white dark:text-[#09090B]'
-                          : 'border-[#E4E4E7] bg-[#F7F7F8] text-[#09090B] dark:border-[#27272A] dark:bg-[#1F1F24] dark:text-white'
+                          ? 'border-[var(--ink-btn)] bg-[var(--ink-btn)] text-[var(--ink-btn-fg)]'
+                          : 'border-[var(--border-hairline)] bg-[var(--bg-inset)] text-[var(--text-primary)]'
                       }`}
                     >
                       <Zap className="w-4 h-4" aria-hidden="true" />
-                      <span>{torchOn ? 'Flash On' : 'Flash'}</span>
+                      <span>{torchOn ? 'Flash on' : 'Flash'}</span>
                     </button>
                   )}
                 </div>
@@ -597,10 +599,10 @@ export function ScanPage() {
                   type="button"
                   disabled={!cameraActive}
                   onClick={handleCapturePhoto}
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#09090B] px-6 py-3 text-sm font-semibold text-white hover:bg-[#27272A] disabled:opacity-40 dark:bg-white dark:text-[#09090B]"
+                  className="btn-press inline-flex min-h-[46px] items-center gap-2 rounded-lg bg-[var(--accent)] pl-4 pr-5 py-2.5 text-sm font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] disabled:opacity-40 cursor-pointer"
                 >
                   <Camera className="w-4 h-4" aria-hidden="true" />
-                  <span>Capture Menu</span>
+                  <span>Capture menu</span>
                 </button>
               </div>
             </div>
@@ -608,11 +610,11 @@ export function ScanPage() {
         </section>
       ) : (
         /* Photo Upload Mode */
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-8 rounded-2xl border border-[#E4E4E7] bg-white p-5 sm:p-6 dark:border-[#27272A] dark:bg-[#141418] space-y-4">
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-8 surface-card rounded-2xl p-5 sm:p-6 space-y-4">
             {previewDataUrl ? (
               <div className="space-y-4">
-                <div className="relative overflow-hidden rounded-xl border border-[#E4E4E7] bg-[#F7F7F8] dark:border-[#27272A] dark:bg-[#0B0B0D]">
+                <div className="relative overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-inset)]">
                   <img
                     src={previewDataUrl}
                     alt="Selected menu preview"
@@ -626,18 +628,18 @@ export function ScanPage() {
                       setPreviewDataUrl(null);
                       setCapturedImageUrl(null);
                     }}
-                    className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-[#E4E4E7] bg-[#F7F7F8] px-4 py-2.5 text-sm font-semibold text-[#09090B] hover:bg-[#E4E4E7]/70 dark:border-[#27272A] dark:bg-[#1F1F24] dark:text-white"
+                    className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-inset)] pl-3.5 pr-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)] cursor-pointer"
                   >
                     <RefreshCw className="w-4 h-4" aria-hidden="true" />
-                    <span>Retake / Choose Another</span>
+                    <span>Choose another photo</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={handleAnalyzePhoto}
-                    className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#09090B] px-6 py-3 text-sm font-semibold text-white hover:bg-[#27272A] dark:bg-white dark:text-[#09090B] dark:hover:bg-[#E4E4E7] cursor-pointer"
+                    className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] cursor-pointer"
                   >
-                    <span>Analyze Menu Photo</span>
+                    <span>Analyze menu photo</span>
                   </button>
                 </div>
               </div>
@@ -656,18 +658,20 @@ export function ScanPage() {
                 }}
                 className={`flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-14 text-center transition-colors ${
                   isDragging
-                    ? 'border-[#09090B] bg-[#F4F4F5] dark:border-white dark:bg-[#1F1F24]'
-                    : 'border-[#E4E4E7] bg-[#F7F7F8] dark:border-[#27272A] dark:bg-[#0B0B0D]'
+                    ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-inset)]'
                 }`}
               >
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white border border-[#E4E4E7] text-[#09090B] dark:bg-[#141418] dark:border-[#27272A] dark:text-white mb-4">
-                  <ImagePlus className="w-6 h-6" aria-hidden="true" />
-                </div>
-                <p className="text-base font-semibold text-[#09090B] dark:text-white">
+                <ImagePlus
+                  className="w-7 h-7 text-[var(--text-secondary)] mb-3"
+                  strokeWidth={1.6}
+                  aria-hidden="true"
+                />
+                <p className="font-display text-base font-semibold text-[var(--text-primary)]">
                   Drop a menu photograph here
                 </p>
-                <p className="mt-1 text-xs text-[#52525B] dark:text-[#A1A1AA]">
-                  JPEG, PNG, or WebP · Processed in memory and never stored
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                  JPEG, PNG, or WebP · Processed strictly in memory and never stored
                 </p>
                 <input
                   ref={fileInputRef}
@@ -683,26 +687,26 @@ export function ScanPage() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="mt-5 inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#09090B] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#27272A] dark:bg-white dark:text-[#09090B] cursor-pointer"
+                  className="btn-press mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--accent)] pl-4 pr-5 py-2.5 text-sm font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] cursor-pointer"
                 >
                   <Upload className="w-4 h-4" aria-hidden="true" />
-                  <span>Choose Menu Photo</span>
+                  <span>Choose menu photo</span>
                 </button>
               </div>
             )}
           </div>
 
           {/* Photo Quality Tips */}
-          <aside className="lg:col-span-4 rounded-2xl border border-[#E4E4E7] bg-white p-5 sm:p-6 dark:border-[#27272A] dark:bg-[#141418] space-y-4">
-            <h2 className="text-sm font-semibold text-[#09090B] dark:text-white">
-              Tips for accurate safety checks
+          <aside className="lg:col-span-4 surface-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <h2 className="font-display text-base font-semibold text-[var(--text-primary)]">
+              Tips for clear safety checks
             </h2>
-            <ul className="space-y-2.5 text-xs text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">
-              <li>1. Hold camera flat above the page to avoid angled distortion.</li>
-              <li>2. Tilt slightly if laminated menus reflect overhead table lights.</li>
-              <li>3. Include both dish titles and ingredient sub-lines in frame.</li>
-              <li>4. Blurry or shadowed sections are automatically flagged as Ask.</li>
-            </ul>
+            <ol className="space-y-3 text-xs text-[var(--text-secondary)] leading-relaxed list-decimal list-inside">
+              <li>Hold camera flat above the page to avoid angled distortion.</li>
+              <li>Tilt slightly if laminated menus reflect overhead table lights.</li>
+              <li>Include both dish titles and ingredient sub-lines in frame.</li>
+              <li>Blurry or shadowed sections are automatically flagged as Ask.</li>
+            </ol>
           </aside>
         </section>
       )}
@@ -712,17 +716,18 @@ export function ScanPage() {
 
 function ActivePassportStrip({ allergyText }: { allergyText: string }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E4E4E7] bg-white px-4 py-3 dark:border-[#27272A] dark:bg-[#141418]">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] px-4 py-3">
       <div className="flex items-center gap-2.5 min-w-0">
         <ShieldCheck
-          className="w-4 h-4 shrink-0 text-[#09090B] dark:text-white"
+          className="w-4 h-4 shrink-0 text-[var(--accent)]"
+          strokeWidth={1.75}
           aria-hidden="true"
         />
         <div className="text-xs sm:text-sm truncate">
-          <span className="text-[#52525B] dark:text-[#A1A1AA]">
-            Active Allergy Passport:{' '}
+          <span className="text-[var(--text-secondary)]">
+            Active allergy passport:{' '}
           </span>
-          <span className="font-semibold text-[#09090B] dark:text-white">
+          <span className="font-semibold text-[var(--text-primary)]">
             {allergyText.trim() || 'Not configured'}
           </span>
         </div>
@@ -730,9 +735,9 @@ function ActivePassportStrip({ allergyText }: { allergyText: string }) {
 
       <Link
         to="/profile"
-        className="inline-flex min-h-[36px] items-center rounded-lg border border-[#E4E4E7] bg-[#F7F7F8] px-3 py-1 text-xs font-semibold text-[#09090B] hover:bg-[#E4E4E7]/70 dark:border-[#27272A] dark:bg-[#1F1F24] dark:text-white whitespace-nowrap shrink-0"
+        className="btn-press inline-flex min-h-[34px] items-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-inset)] px-3.5 py-1 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)] whitespace-nowrap shrink-0"
       >
-        Edit
+        Edit passport
       </Link>
     </div>
   );

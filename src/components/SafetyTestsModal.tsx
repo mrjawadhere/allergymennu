@@ -20,7 +20,16 @@ export function SafetyTestsModal() {
     if (diagnosticsOpen) {
       setResults(runBuiltInSafetyDiagnostics(profile, readStoredProfile));
     }
-  }, [diagnosticsOpen, profile]);
+  }, [diagnosticsOpen, profile, readStoredProfile]);
+
+  useEffect(() => {
+    if (!diagnosticsOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDiagnosticsOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [diagnosticsOpen, setDiagnosticsOpen]);
 
   if (!diagnosticsOpen) return null;
 
@@ -37,22 +46,27 @@ export function SafetyTestsModal() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="safety-tests-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C0F15]/45 backdrop-blur-[2px] p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) setDiagnosticsOpen(false);
+      }}
     >
-      <div className="w-full max-w-2xl rounded-2xl border border-[#E4E4E7] bg-white p-6 shadow-xl dark:border-[#27272A] dark:bg-[#141418]">
-        <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#E4E4E7] dark:border-[#27272A]">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#F4F4F5] text-[#09090B] dark:bg-[#27272A] dark:text-white">
-              <FlaskConical className="w-5 h-5" aria-hidden="true" />
-            </div>
+      <div className="animate-dialog-in surface-floating w-full max-w-2xl rounded-2xl p-6">
+        <div className="flex items-start justify-between gap-4 pb-4 border-b border-[var(--border-hairline)]">
+          <div className="flex items-center gap-3">
+            <FlaskConical
+              className="w-5 h-5 text-[var(--accent)] shrink-0"
+              strokeWidth={1.6}
+              aria-hidden="true"
+            />
             <div>
               <h2
                 id="safety-tests-title"
-                className="text-lg font-semibold text-[#09090B] dark:text-white"
+                className="font-display text-lg font-semibold text-[var(--text-primary)]"
               >
-                Safety Engine Tests
+                Safety engine tests
               </h2>
-              <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] font-mono tabular-nums">
+              <p className="text-xs text-[var(--text-secondary)] font-mono tabular-nums">
                 {passedCount}/{results.length} deterministic checks passing
               </p>
             </div>
@@ -60,28 +74,28 @@ export function SafetyTestsModal() {
           <button
             type="button"
             onClick={() => setDiagnosticsOpen(false)}
-            aria-label="Close Safety Engine Tests"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-[#52525B] hover:bg-[#F4F4F5] hover:text-[#09090B] dark:text-[#A1A1AA] dark:hover:bg-[#27272A] dark:hover:text-white"
+            aria-label="Close safety engine tests"
+            className="btn-press inline-flex h-10 w-10 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] cursor-pointer"
           >
-            <X className="w-5 h-5" aria-hidden="true" />
+            <X className="w-5 h-5" strokeWidth={1.6} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="mt-4 space-y-2.5 max-h-[55vh] overflow-y-auto pr-1">
+        <div className="mt-4 space-y-2 max-h-[55vh] overflow-y-auto pr-1">
           {results.map((item) => (
             <div
               key={item.id}
-              className="rounded-xl border border-[#E4E4E7] bg-[#F7F7F8] p-3.5 dark:border-[#27272A] dark:bg-[#0B0B0D]"
+              className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-inset)] p-3.5"
             >
               <div className="flex items-start justify-between gap-3">
-                <p className="text-sm font-medium text-[#09090B] dark:text-white">
+                <p className="text-sm font-medium text-[var(--text-primary)]">
                   {item.name}
                 </p>
                 <span
                   className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-mono font-semibold shrink-0 ${
                     item.passed
-                      ? 'bg-[#DCFCE7] text-[#166534] dark:bg-[#14532D]/50 dark:text-[#86EFAC]'
-                      : 'bg-[#FEE2E2] text-[#991B1B] dark:bg-[#7F1D1D]/50 dark:text-[#FCA5A5]'
+                      ? 'bg-[#E5F6EC] text-[#146538] dark:bg-[#123322] dark:text-[#7CD9A3]'
+                      : 'bg-[#FDE9E9] text-[#961F24] dark:bg-[#381417] dark:text-[#EB9496]'
                   }`}
                 >
                   {item.passed ? (
@@ -89,37 +103,35 @@ export function SafetyTestsModal() {
                   ) : (
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
                   )}
-                  {item.passed ? 'PASS' : 'FAIL'}
+                  {item.passed ? 'Pass' : 'Fail'}
                 </span>
               </div>
-              <p className="mt-1 text-xs font-mono text-[#52525B] dark:text-[#A1A1AA]">
+              <p className="mt-1 text-xs font-mono text-[var(--text-secondary)]">
                 {item.details}
               </p>
             </div>
           ))}
         </div>
 
-        <div className="mt-5 pt-4 border-t border-[#E4E4E7] dark:border-[#27272A] flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-5 pt-4 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             onClick={handleSimulateFailure}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#E4E4E7] bg-white px-4 py-2 text-xs font-semibold text-[#09090B] hover:bg-[#F4F4F5] dark:border-[#27272A] dark:bg-[#1F1F24] dark:text-white dark:hover:bg-[#27272A]"
+            className="btn-press inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-raised)] cursor-pointer"
           >
-            Simulate API Error Recovery
+            Simulate API error recovery
           </button>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() =>
-                setResults(runBuiltInSafetyDiagnostics(profile, readStoredProfile))
-              }
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#09090B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#27272A] dark:bg-white dark:text-[#09090B] dark:hover:bg-[#E4E4E7]"
-            >
-              <Play className="w-3.5 h-3.5" aria-hidden="true" />
-              Re-run Checks
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() =>
+              setResults(runBuiltInSafetyDiagnostics(profile, readStoredProfile))
+            }
+            className="btn-press inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--accent)] pl-3.5 pr-4 py-2 text-xs font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] cursor-pointer"
+          >
+            <Play className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Re-run checks</span>
+          </button>
         </div>
       </div>
     </div>

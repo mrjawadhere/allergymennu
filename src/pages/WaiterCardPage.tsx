@@ -52,7 +52,6 @@ export function WaiterCardPage() {
       WAITER_CARD_LANGUAGES.find((l) => l.code === selectedLangCode) ??
       WAITER_CARD_LANGUAGES[0];
 
-    // If default Thai or Urdu + peanut profile, use verified sample card directly
     const isVerifiedPeanutSample =
       (selectedLangCode === 'th' || selectedLangCode === 'ur') &&
       profile.allergyText.toLowerCase().includes('peanut');
@@ -110,7 +109,7 @@ export function WaiterCardPage() {
           });
         }
       } catch {
-        // Keep clean local template fallback when offline or API key absent
+        // Keep local template fallback when offline or API key absent
       } finally {
         if (!cancelled) setIsTranslating(false);
       }
@@ -157,20 +156,25 @@ export function WaiterCardPage() {
   };
 
   const severityLabelMap = {
-    anaphylactic: 'Anaphylactic / Severe',
-    high: 'High Severity',
+    anaphylactic: 'Anaphylactic / severe',
+    high: 'High severity',
     moderate: 'Moderate',
     intolerance: 'Intolerance',
   } as const;
+
+  const isUrdu = cardData.languageCode === 'ur';
 
   return (
     <main className="mx-auto max-w-5xl px-4 sm:px-6 py-8 md:py-12 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-[#09090B] dark:text-white">
-            Table-Ready Waiter Card
+          <h1
+            className="font-display text-2xl md:text-3xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]"
+            style={{ textWrap: 'balance' }}
+          >
+            Table-ready waiter card
           </h1>
-          <p className="text-sm text-[#52525B] dark:text-[#A1A1AA]">
+          <p className="text-sm sm:text-base text-[var(--text-secondary)]">
             Show this screen directly to your server or chef before ordering.
           </p>
         </div>
@@ -179,26 +183,26 @@ export function WaiterCardPage() {
           <button
             type="button"
             onClick={loadDemoProfile}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#E4E4E7] bg-white px-4 py-2 text-xs font-semibold text-[#09090B] hover:bg-[#F4F4F5] dark:border-[#27272A] dark:bg-[#141418] dark:text-white cursor-pointer"
+            className="btn-press inline-flex min-h-[40px] items-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-raised)] whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <span>Load Demo Details</span>
+            Load demo details
           </button>
           <Link
             to="/profile"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#E4E4E7] bg-white px-4 py-2 text-xs font-semibold text-[#09090B] hover:bg-[#F4F4F5] dark:border-[#27272A] dark:bg-[#141418] dark:text-white"
+            className="btn-press inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] pl-3.5 pr-4 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-raised)] whitespace-nowrap shrink-0"
           >
-            <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-            <span>Edit Passport</span>
+            <ShieldCheck className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
+            <span>Edit passport</span>
           </Link>
         </div>
       </div>
 
-      {/* Language Switcher + Utility Controls */}
+      {/* Unified Language Segmented Bar + Table Utilities */}
       <div className="space-y-3">
         <div
           role="tablist"
           aria-label="Waiter card language"
-          className="flex flex-wrap items-center gap-1.5"
+          className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-[var(--bg-raised)] p-1"
         >
           {WAITER_CARD_LANGUAGES.map((lang) => {
             const active = selectedLangCode === lang.code;
@@ -209,10 +213,10 @@ export function WaiterCardPage() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedLangCode(lang.code)}
-                className={`min-h-[44px] rounded-xl border px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
-                    ? 'border-[#09090B] bg-[#09090B] text-white dark:border-white dark:bg-white dark:text-[#09090B]'
-                    : 'border-[#E4E4E7] bg-white text-[#3F3F46] hover:border-[#09090B]/40 dark:border-[#27272A] dark:bg-[#141418] dark:text-[#D4D4D8]'
+                    ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-[0_1px_2px_rgba(14,20,32,0.12)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 {lang.name} · {lang.nativeName}
@@ -226,10 +230,10 @@ export function WaiterCardPage() {
             type="button"
             onClick={() => setLargeText((v) => !v)}
             aria-pressed={largeText}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer ${
+            className={`btn-press inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border pl-3.5 pr-4 py-2 text-xs font-semibold cursor-pointer ${
               largeText
-                ? 'border-[#09090B] bg-[#09090B] text-white dark:border-white dark:bg-white dark:text-[#09090B]'
-                : 'border-[#E4E4E7] bg-white text-[#09090B] dark:border-[#27272A] dark:bg-[#141418] dark:text-white'
+                ? 'border-[var(--ink-btn)] bg-[var(--ink-btn)] text-[var(--ink-btn-fg)]'
+                : 'border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
             }`}
           >
             {largeText ? (
@@ -237,83 +241,81 @@ export function WaiterCardPage() {
             ) : (
               <Maximize2 className="w-4 h-4" aria-hidden="true" />
             )}
-            <span>Larger Text (XL)</span>
+            <span>Larger text (XL)</span>
           </button>
 
           {speechSupported && (
             <button
               type="button"
               onClick={handleReadAloud}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#E4E4E7] bg-white px-3.5 py-2 text-xs font-semibold text-[#09090B] hover:bg-[#F4F4F5] dark:border-[#27272A] dark:bg-[#141418] dark:text-white cursor-pointer"
+              className="btn-press inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] pl-3.5 pr-4 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)] cursor-pointer"
             >
               <Volume2 className="w-4 h-4" aria-hidden="true" />
-              <span>{speaking ? 'Speaking…' : 'Read Aloud'}</span>
+              <span>{speaking ? 'Speaking…' : 'Read aloud'}</span>
             </button>
           )}
 
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#E4E4E7] bg-white px-3.5 py-2 text-xs font-semibold text-[#09090B] hover:bg-[#F4F4F5] dark:border-[#27272A] dark:bg-[#141418] dark:text-white cursor-pointer"
+            className="btn-press inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] pl-3.5 pr-4 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)] cursor-pointer"
           >
             {copied ? (
-              <Check className="w-4 h-4 text-[#166534] dark:text-[#86EFAC]" aria-hidden="true" />
+              <Check className="w-4 h-4 text-[#146538] dark:text-[#7CD9A3]" aria-hidden="true" />
             ) : (
               <Copy className="w-4 h-4" aria-hidden="true" />
             )}
-            <span>{copied ? 'Copied' : 'Copy Text'}</span>
+            <span>{copied ? 'Copied' : 'Copy text'}</span>
           </button>
         </div>
       </div>
 
-      {/* High-Contrast Waiter Card */}
+      {/* Tactile Table-Ready Waiter Card (high contrast, clean hairline separation, true Nastaliq line-height) */}
       <article
         aria-label="Translated allergy waiter card"
-        className="rounded-3xl border-2 border-[#09090B] bg-white p-6 sm:p-8 md:p-10 shadow-sm dark:border-white dark:bg-[#141418] space-y-6"
+        className="surface-floating rounded-2xl border-2 border-[var(--text-primary)] p-6 sm:p-8 md:p-10 space-y-6"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E4E7] pb-4 dark:border-[#27272A]">
-          <div className="text-xs font-mono text-[#52525B] dark:text-[#A1A1AA]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-4">
+          <div className="text-xs font-medium text-[var(--text-secondary)]">
             {cardData.languageName} ({cardData.nativeName}) ·{' '}
             {profile.dinerName.trim() ? `Guest: ${profile.dinerName.trim()} · ` : ''}
             {severityLabelMap[profile.severity]}
             {profile.carriesEpiPen ? ' · Carries EpiPen' : ''}
-            {profile.strictCrossContact ? ' · Strict Cross-Contact' : ''}
+            {profile.strictCrossContact ? ' · Strict cross-contact' : ''}
           </div>
           {isTranslating && (
-            <span className="text-xs font-mono text-[#52525B] dark:text-[#A1A1AA]">
+            <span className="text-xs font-medium text-[var(--text-muted)]">
               Updating translation…
             </span>
           )}
         </div>
 
-        {/* Native Language Message */}
+        {/* Native Language Message — no Tailwind leading-* class on .font-urdu so 2.35 line-height holds */}
         <p
-          dir={cardData.languageCode === 'ur' ? 'rtl' : 'ltr'}
+          dir={isUrdu ? 'rtl' : 'ltr'}
           className={`${
-            cardData.languageCode === 'ur' ? 'font-urdu text-right' : 'font-thai'
-          } font-semibold leading-relaxed text-[#09090B] dark:text-white ${
+            isUrdu ? 'font-urdu text-right' : 'font-thai leading-relaxed'
+          } font-semibold text-[var(--text-primary)] ${
             largeText
-              ? 'text-2xl sm:text-3xl md:text-4xl leading-loose'
-              : cardData.languageCode === 'ur'
-              ? 'text-xl sm:text-2xl leading-loose'
+              ? 'text-2xl sm:text-3xl md:text-4xl'
               : 'text-xl sm:text-2xl'
           }`}
         >
           {cardData.nativeMessage}
         </p>
 
-        {/* English Meaning Clearly Separated */}
-        <div className="rounded-2xl border border-[#E4E4E7] bg-[#F7F7F8] p-4 sm:p-5 dark:border-[#27272A] dark:bg-[#0B0B0D] space-y-1.5">
-          <p className="text-xs font-mono font-semibold text-[#71717A] dark:text-[#A1A1AA]">
-            ENGLISH MEANING
+        {/* English Meaning separated cleanly by hairline divider (no nested card) */}
+        <div className="border-t border-[var(--border-hairline)] pt-5 space-y-1.5">
+          <p className="text-xs font-semibold text-[var(--text-muted)]">
+            English meaning
           </p>
-          <p className="text-sm sm:text-base text-[#3F3F46] dark:text-[#D4D4D8] leading-relaxed">
+          <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
             {cardData.englishMessage}
           </p>
         </div>
 
         {cardData.isMachineTranslated && (
-          <p className="text-xs font-medium text-[#92400E] dark:text-[#FCD34D]">
+          <p className="text-xs font-medium text-[#87490A] dark:text-[#ECC068]">
             {MACHINE_TRANSLATION_NOTICE}
           </p>
         )}
